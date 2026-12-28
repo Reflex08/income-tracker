@@ -289,7 +289,8 @@ const CATS = {
   income: { salary: 'Job', reselling: 'Reselling', freelance: 'Client work', sales: 'Sales', gift: 'Gift', 'other-inc': 'Other' },
   expense: { business: 'Business Expense', food: 'Food', bills: 'Bills', shopping: 'Shopping', transport: 'Transport', school: 'School', fun: 'Something Fun', health: 'Health', 'other-exp': 'Other' },
 };
-const catName = (t) => CATS[t.type][t.category] || 'Other';
+// A category that is not built in (from an imported history) is stored as its own name.
+const catName = (t) => (Object.hasOwn(CATS[t.type], t.category) ? CATS[t.type][t.category] : t.category || 'Other');
 
 // "12.5", "$1,250.99", "7,5" -> cents; null when not a positive amount.
 function parseAmount(text) {
@@ -514,7 +515,8 @@ function ready() {
   $('save').setAttribute('aria-disabled', off);
 }
 function showCats(type, picked) {
-  $('cats').innerHTML = options('Select', Object.entries(CATS[type]), CATS[type][picked] ? picked : '');
+  const own = db.txs.filter((t) => t.type === type && !Object.hasOwn(CATS[type], t.category)).map((t) => [t.category, t.category]);
+  $('cats').innerHTML = options('Select', [...Object.entries(CATS[type]), ...new Map(own)], picked);
   ready();
 }
 function open(t) {

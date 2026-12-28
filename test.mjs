@@ -42,3 +42,4 @@ assert.equal(catchUp(run, '2026-04-29'), run);
 assert.equal(merge(run, catchUp(rent, '2026-02-28')).length, 3);
 assert.deepEqual(sanitize(run), run);
 console.log('ok');
+assert.deepEqual(byCat([{ type: 'expense', category: 'Car', amount: 5 }, { type: 'expense', category: '', amount: 1 }], 'expense'), [['Car', 5], ['Other', 1]]);
