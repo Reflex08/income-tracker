@@ -230,8 +230,16 @@ h1+.head{margin-top:0}
 .find{margin-top:auto;flex:none}
 #wallets button,#list .tx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #mDlg{margin:0;width:100%;height:100%;max-width:none;max-height:none;background:none;border-radius:0}
-#mDlg>div{position:fixed;width:250px;padding:10px 0;border-radius:30px;background:rgba(48,48,50,.94);border:1px solid #48484a;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-#mDlg button{display:block;width:100%;min-height:44px;padding:0 20px 0 62px;text-align:left}
+#mDlg>div:first-child{position:fixed;width:250px;padding:10px 0;border-radius:30px;background:rgba(48,48,50,.94);border:1px solid #48484a;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#mDlg>div:first-child button{display:block;width:100%;min-height:44px;padding:0 20px 0 62px;text-align:left}
+#mDlg .lift{position:fixed;margin:0;border-radius:16px;background:var(--inner);pointer-events:none;transform:scale(1.07);animation:lift .2s ease-out}
+@keyframes lift{from{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#mDlg .lift{animation:none}}
+#mDlg .tx.lift{display:flex;padding:8px 10px 8px 14px}
+/* Holding must not start text selection; typing boxes still can. */
+body,dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+#mDlg::backdrop{background:#000d}
 </style>
 </head>
 <body>
@@ -269,7 +277,7 @@ h1+.head{margin-top:0}
   <div class="group"><button class="action" id="backup">Back up</button><button class="action" id="history">Load my history</button><button class="action" id="restore">Restore from backup</button><button class="action" id="csv">Export spreadsheet (CSV)</button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 6</p>
+  <p class="note">Version 7</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -724,8 +732,16 @@ function menu(el, items) {
     b.onclick = () => { $('mDlg').close(); fn(); };
     return b;
   }));
+  // A bright, slightly bigger copy of what was held sits above the dimmed page.
+  const r = el.getBoundingClientRect(), lift = el.cloneNode(true);
+  lift.classList.add('lift');
+  for (const n of [lift, ...lift.querySelectorAll('[data-id],[data-eye]')]) { n.removeAttribute('data-id'); n.removeAttribute('data-eye'); }
+  Object.assign(lift.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  lift.inert = true;
+  $('mDlg').querySelector('.lift')?.remove();
+  $('mDlg').append(lift);
   $('mDlg').showModal();
-  const r = el.getBoundingClientRect(), under = r.bottom + 8, h = box.offsetHeight;
+  const under = r.bottom + 12, h = box.offsetHeight;
   box.style.top = `${Math.max(8, under + h < innerHeight - 8 ? under : r.top - h - 8)}px`;
   box.style.left = `${Math.max(8, Math.min(r.left, innerWidth - box.offsetWidth - 8))}px`;
 }
