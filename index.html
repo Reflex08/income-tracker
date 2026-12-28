@@ -241,6 +241,7 @@ h1+.head{margin-top:0}
 #mDlg :focus:not(:focus-visible),#mDlg>div:first-child:focus{outline:0}
 input{-webkit-user-select:text;user-select:text}
 #mDlg::backdrop{background:#0008}
+#mDlg>div:first-child button.on{background:#ffffff24}
 </style>
 </head>
 <body>
@@ -278,7 +279,7 @@ input{-webkit-user-select:text;user-select:text}
   <div class="group"><button class="action" id="backup">Back up</button><button class="action" id="history">Load my history</button><button class="action" id="restore">Restore from backup</button><button class="action" id="csv">Export spreadsheet (CSV)</button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 9</p>
+  <p class="note">Version 10</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -788,6 +789,18 @@ for (const root of [$('wallets'), $('list')]) {
   root.addEventListener('click', (e) => { const el = e.target.closest('[data-id]'); if (el && !e.detail) held(el); });
 }
 addEventListener('selectstart', (e) => { if (!e.target.closest?.('input')) e.preventDefault(); });
+// With the menu up, the finger slides over the options and lifting picks one. Nothing behind scrolls.
+const option = (e) => document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY)?.closest('#mDlg button');
+const light = (b) => { for (const x of $('mDlg').querySelectorAll('button')) x.classList.toggle('on', x === b); };
+addEventListener('touchmove', (e) => { if ($('mDlg').open) { e.preventDefault(); light(option(e)); } }, { passive: false });
+addEventListener('touchend', (e) => {
+  const b = $('mDlg').open && $('mDlg').querySelector('button.on');
+  if (!b) return;
+  // Stops the browser adding a second click of its own.
+  e.preventDefault();
+  if (option(e) === b) b.click(); else light(null);
+}, { passive: false });
+addEventListener('touchcancel', () => light(null));
 $('mDlg').onclick = (e) => { if (e.target === $('mDlg')) $('mDlg').close(); };
 
 // The share sheet is how an iPhone Home Screen app saves to Files; elsewhere, download.
