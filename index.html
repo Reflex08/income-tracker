@@ -402,6 +402,15 @@ h1{margin-top:10px}
 .way span{display:grid;place-items:center;height:34px;border-radius:17px;font-size:14px}
 .way input:checked+span{background:#69696f}
 .way input:focus-visible+span{outline:2px solid var(--blue)}
+/* Categories page, measured off the original: tabs on their own above the list, no back button on show. */
+#pDlg.page #pList:has(.kinds){background:none;border-radius:0;overflow:visible}
+#pDlg.page .rows{background:var(--card);border-radius:24px;overflow:hidden}
+#pDlg.page .kinds{background:var(--card);border-radius:17px;padding:2px;margin:0 4px 16px}
+#pDlg.page .kinds button{min-height:28px}
+#pDlg.page .kinds::before{top:2px;bottom:2px;left:2px;width:calc(50% - 3px);background:#5b5b60}
+/* Still there to tap and for VoiceOver; swiping from the left edge goes back, as in the original. */
+#pDlg.page header .round{opacity:0}
+#pDlg.page #pBig{margin:calc(55px + env(safe-area-inset-top)) 16px 10px}
 </style>
 </head>
 <body>
@@ -448,7 +457,7 @@ h1{margin-top:10px}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored on this phone (and on your own server if Muse is connected). Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 32</p>
+  <p class="note">Version 33</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -685,6 +694,10 @@ const byUse = (type, pairs) => {
   for (const t of db.txs) if (t.type === type) n.set(t.category, (n.get(t.category) || 0) + 1);
   return pairs.sort((a, b) => (n.get(b[0]) || 0) - (n.get(a[0]) || 0));
 };
+// Built in, then ones seen on entries, then ones made with Create Category (kept in looks with their type).
+const catList = (type) => byUse(type, [...new Map([...Object.entries(CATS[type]),
+  ...db.txs.filter((t) => t.type === type && !Object.hasOwn(CATS[type], t.category)).map((t) => [t.category, t.category]),
+  ...Object.entries(db.looks || {}).filter(([k, l]) => l[2] === type && !Object.hasOwn(CATS[type], k)).map(([k]) => [k, k])])]);
 const catRows = (l) => {
   const m = new Map();
   for (const t of l) { const n = catName(t), x = m.get(n) || { v: 0, look: lookOf(t.type, t.category) }; x.v += t.type === 'income' ? t.amount : -t.amount; m.set(n, x); }
@@ -815,8 +828,7 @@ function ready() {
   $('save').setAttribute('aria-disabled', off);
 }
 function showCats(type, picked) {
-  const own = db.txs.filter((t) => t.type === type && !Object.hasOwn(CATS[type], t.category)).map((t) => [t.category, t.category]);
-  $('cats').innerHTML = options('Select', byUse(type, [...Object.entries(CATS[type]), ...new Map(own)]), picked);
+  $('cats').innerHTML = options('Select', catList(type), picked);
   ready();
 }
 function open(t) {
@@ -1054,14 +1066,20 @@ async function send(name, type, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function catSheet(type, moved) {
-  const names = Object.entries(CATS[type]);
-  const own = db.txs.filter((t) => t.type === type && !Object.hasOwn(CATS[type], t.category)).map((t) => [t.category, t.category]);
   $('pT').textContent = 'Categories';
   asPage(true);
   $('pFind').value = '';
-  $('pList').onclick = (e) => { const b = e.target.closest('[data-type]'); if (b && b.getAttribute('aria-pressed') !== 'true') catSheet(b.dataset.type, true); };
+  $('pList').onclick = (e) => {
+    const b = e.target.closest('[data-type]');
+    if (b && b.getAttribute('aria-pressed') !== 'true') catSheet(b.dataset.type, true);
+    if (!e.target.closest('.new')) return;
+    const name = prompt('Category name')?.trim().slice(0, 40);
+    if (!name) return;
+    if (catList(type).some(([, label]) => label.toLowerCase() === name.toLowerCase())) return toast('You already have that category.');
+    if (commit({ looks: { ...db.looks, [name]: ['#3a86ff', 'tags', type] } })) catSheet(type);
+  };
   $('pList').innerHTML = `<div class="kinds${moved ? ' moved' : ''}" data-i="${type === 'income' ? 1 : 0}">${[['expense', 'Spending'], ['income', 'Earning']].map(([k, label]) => `<button type="button" data-type="${k}" aria-pressed="${k === type}">${label}</button>`).join('')}</div>`
-    + byUse(type, [...names, ...new Map(own)]).map(([key, label]) => card(key, lookOf(type, key), label, [], '')).join('');
+    + `<div class="rows"><button type="button" class="tx new">${fa('plus')}<span>Create Category</span></button>${catList(type).map(([key, label]) => card(key, lookOf(type, key), label, [], '')).join('')}</div>`;
   if (!$('pDlg').open) $('pDlg').showModal();
 }
 $('catsOpen').onclick = () => catSheet('expense');
