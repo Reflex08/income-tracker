@@ -229,7 +229,7 @@ h1+.head{margin-top:0}
 #pDlg[open]{display:flex;flex-direction:column}
 #pDlg header,#pDlg .group{flex:none}
 .find{margin-top:auto;flex:none}
-#wallets button,#list .tx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wallets button,#list .tx,#debtList .tx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #mDlg{margin:0;width:100%;height:100%;max-width:none;max-height:none;background:none;border-radius:0}
 #mDlg>div:first-child{position:fixed;width:250px;padding:10px 0;border-radius:30px;background:rgba(48,48,50,.94);border:1px solid #48484a;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #mDlg>div:first-child button{display:block;width:100%;min-height:44px;padding:0 20px 0 62px;text-align:left}
@@ -383,10 +383,24 @@ h1{margin-top:10px}
 #scale button{font-size:15px}
 #scale::before{width:calc((100% - 6px)/3 - 5px);transform:translateX(calc(var(--i,0)*(100% + 5px)))}
 .tabs [data-t=charts] svg{height:24px;margin:-1px 0}
+.tabs [data-t=debts] svg{height:23px;margin:-.5px 0}
 .tabs [data-t=settings] svg{height:21px;margin:.5px 0}
 .wallet{width:168px}
 .wallet b,.wallet small{max-width:98px}
 .eye{right:2px;top:9px}
+#p-debts .icons{display:flex;justify-content:flex-end}
+.tabs::before{width:calc((100% - 6px)/4)}
+#noDebts{text-align:center;padding:90px 24px 0}
+#noDebts[hidden]{display:none}
+#noDebts svg{width:170px;height:128px}
+#noDebts b{display:block;font-size:17px;margin-top:14px}
+#noDebts p{color:var(--grey);font-size:13px;margin-top:6px}
+.way{display:flex;background:var(--inner);border-radius:20px;padding:3px;margin-bottom:16px}
+.way label{flex:1;position:relative}
+.way input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%}
+.way span{display:grid;place-items:center;height:34px;border-radius:17px;font-size:14px}
+.way input:checked+span{background:#69696f}
+.way input:focus-visible+span{outline:2px solid var(--blue)}
 </style>
 </head>
 <body>
@@ -401,6 +415,16 @@ h1{margin-top:10px}
   <div class="head"><span>Wallets</span><span id="wTotal"></span></div>
   <div class="strip"><button id="addW" aria-label="Add wallet"><i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></button><div id="wallets"></div></div>
   <div id="list"></div>
+</section>
+<section id="p-debts" hidden>
+  <div class="icons"><button class="glass round" id="addD" aria-label="Add debt"><svg viewBox="0 0 24 24" style="fill:none;stroke:#fff"><path d="M12 3v18M3 12h18"/></svg></button></div>
+  <h1>Debts</h1>
+  <div id="debtList"></div>
+  <div id="noDebts">
+    <svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#636366" stroke="none"><circle cx="18" cy="40" r="2"/><circle cx="140" cy="28" r="2.5"/><circle cx="128" cy="92" r="1.5"/><circle cx="34" cy="98" r="2"/></g><g stroke="#8e8e93" stroke-width="12" fill="none"><path d="M76 62l22 14 20-4M72 70l6 22 18 10M66 50L44 40M80 44l18-16"/></g><rect x="58" y="42" width="26" height="36" rx="12" transform="rotate(-35 71 60)" fill="#aeaeb2" stroke="none"/><circle cx="62" cy="36" r="17" fill="#d1d1d6" stroke="none"/><circle cx="59" cy="34" r="10" fill="#2c2c2e" stroke="none"/></svg>
+    <b>There are no records</b>
+    <p>Tap plus in the top right corner to add one.</p>
+  </div>
 </section>
 <section id="p-charts" hidden>
   <div class="icons">
@@ -423,7 +447,7 @@ h1{margin-top:10px}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored on this phone (and on your own server if Muse is connected). Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 27</p>
+  <p class="note">Version 28</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -466,6 +490,16 @@ h1{margin-top:10px}
 
 <dialog id="mDlg" aria-label="Actions"><div tabindex="-1" autofocus></div></dialog>
 
+<dialog id="xDlg" aria-labelledby="xT"><form id="xForm" novalidate>
+  <h2 id="xT"></h2>
+  <div class="way" role="radiogroup" aria-label="Who owes">
+    <label><input type="radio" name="dir" value="out"><span>I owe</span></label><label><input type="radio" name="dir" value="in"><span>Owed to me</span></label>
+  </div>
+  <label class="f">Name<input id="xName" maxlength="60" autocomplete="off"></label>
+  <label class="f">Amount<input id="xAmount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+  <p id="xErr" class="err" role="alert"></p>
+  <div class="act"><button type="button" data-close>Cancel</button><button type="button" id="xDel" class="del">Delete</button><button type="submit">Save</button></div>
+</form></dialog>
 <dialog id="wDlg" aria-labelledby="wT"><form id="wForm" novalidate>
   <h2 id="wT"></h2>
   <label class="f">Name<input id="wName" maxlength="40" autocomplete="off"></label>
@@ -556,11 +590,31 @@ const merge = (now, old) => [...new Map([...old, ...now].map((t) => [t.id, t])).
 // A phone with nothing on it takes the backup whole, wallet names included.
 const restoreInto = (now, old) => (now.txs.length || now.debts.length || now.wallets.length > 1
   ? { txs: merge(now.txs, old.txs), wallets: merge(now.wallets.filter((w) => !(w.id === 'main' && w.name === 'Main' && !w.start && old.wallets.some((o) => o.id === 'main'))), old.wallets), debts: merge(now.debts, old.debts), looks: { ...old.looks, ...now.looks } } : old);
-// Entries Muse added arrive with a category name; turn it back into the app's key.
-function fromMuse(list, txs, got) {
-  const seen = new Set([...got, ...txs.map((t) => t.id)]);
-  const keyOf = (t) => Object.keys(CATS[t.type] || {}).find((k) => CATS[t.type][k].toLowerCase() === String(t.category).toLowerCase()) || t.category;
-  return sanitize((Array.isArray(list) ? list : []).filter((t) => t && !seen.has(t.id)).map((t) => ({ ...t, category: keyOf(t) })));
+// Muse's changes arrive as operations. Same rules as applyOps in the server's worker.js: change one, change both.
+function applyOps(state, ops) {
+  const s = { txs: state.txs || [], wallets: state.wallets || [], debts: state.debts || [], looks: { ...state.looks } };
+  for (const o of ops) {
+    if (o.kind === 'looks') { s.looks[o.target] = o.data; continue; }
+    const list = s[o.kind], old = list.find((x) => x.id === o.target);
+    if (o.action === 'delete') {
+      if (o.kind !== 'wallets' || !s.txs.some((t) => t.wallet === o.target)) s[o.kind] = list.filter((x) => x.id !== o.target);
+    } else if (o.action === 'balance') {
+      if (old) s[o.kind] = list.map((x) => (x === old ? { ...x, start: x.start + o.data - balance(x, s.txs) } : x));
+    } else if (old) s[o.kind] = list.map((x) => (x === old ? { ...x, ...o.data } : x));
+    else if (o.isNew) s[o.kind] = [...list, { ...o.data, id: o.target }];
+  }
+  return s;
+}
+// Skips what was already applied, and turns a category name back into the app's key.
+function fromMuse(state, ops, got) {
+  const fresh = (Array.isArray(ops) ? ops : []).filter((o) => o && ['txs', 'wallets', 'debts', 'looks'].includes(o.kind) && !got.includes(o.id));
+  const mapped = fresh.map((o) => {
+    if (o.kind !== 'txs' || !o.data?.category) return o;
+    const { name, ...data } = o.data, type = data.type || state.txs.find((t) => t.id === o.target)?.type;
+    const key = Object.keys(CATS[type] || {}).find((k) => CATS[type][k].toLowerCase() === data.category.toLowerCase());
+    return { ...o, data: { ...data, category: key || data.category } };
+  });
+  return { count: fresh.length, state: fresh.length ? clean(applyOps(state, mapped)) : state };
 }
 function toCSV(list, wallets) {
   // A leading = + - @ would run as a formula when the file is opened in a spreadsheet.
@@ -685,7 +739,7 @@ function chart() {
 const EYE = 'eye';
 const NOTE = 'money-bill';
 const CARD = 'dollar-sign';
-const TABS = [['tx', 'Transactions', 'money-bill-1'], ['charts', 'Charts', 'chart-line'], ['settings', 'Settings', 'gear']];
+const TABS = [['tx', 'Transactions', 'money-bill-1'], ['debts', 'Debts', 'weight-hanging'], ['charts', 'Charts', 'chart-line'], ['settings', 'Settings', 'gear']];
 
 let drawn = 10, limit = 30, groupCount = 0;
 addEventListener('scroll', () => {
@@ -693,7 +747,7 @@ addEventListener('scroll', () => {
   limit += 30; render();
 }, { passive: true });
 // Screens slide away before they close. Reopening cancels a close that is still sliding.
-for (const id of ['dlg', 'pDlg', 'wDlg', 'mDlg']) {
+for (const id of ['dlg', 'pDlg', 'wDlg', 'xDlg', 'mDlg']) {
   const d = $(id), shut = d.close.bind(d), show = d.showModal.bind(d);
   let leaving;
   d.close = () => {
@@ -736,6 +790,11 @@ function render() {
   }).join('') || `<p class="empty">${q ? 'Nothing found.' : 'No transactions yet. Tap + to add one.'}</p>`;
 
   groupCount = groups.size;
+  $('noDebts').hidden = db.debts.length > 0;
+  $('debtList').innerHTML = [['out', 'I owe'], ['in', 'Owed to me']].map(([dir, title]) => {
+    const l = db.debts.filter((d) => d.dir === dir);
+    return l.length ? section(title, money(l.reduce((n, d) => n + d.amount, 0)), l.map((d) => card(d.id, [dir === 'in' ? '#00b403' : '#ff3126', 'hand-holding-dollar'], d.name, [], money(d.amount), dir === 'out')).join('')) : '';
+  }).join('');
   if (tab === 'charts') chart();
 }
 
@@ -787,6 +846,27 @@ $('wallets').onclick = (e) => {
 };
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; render(); scrollTo(0, 0); } };
 $('addW').onclick = () => openW(null);
+let debt = null;
+function openD(d) {
+  debt = d;
+  $('xT').textContent = d ? 'Edit debt' : 'New debt';
+  $('xForm').elements.dir.value = d?.dir || 'out';
+  $('xName').value = d?.name || ''; $('xAmount').value = d ? (d.amount / 100).toFixed(2) : ''; $('xErr').textContent = '';
+  $('xDel').hidden = !d; $('xDlg').showModal();
+}
+const dropD = (gone) => {
+  if (commit({ debts: without(db.debts, gone) })) toast('Debt deleted', () => commit({ debts: put(db.debts, gone) }));
+};
+$('addD').onclick = () => openD(null);
+$('xDel').onclick = () => { $('xDlg').close(); dropD(debt); };
+$('xForm').onsubmit = (e) => {
+  e.preventDefault();
+  const name = $('xName').value.trim(), amount = parseAmount($('xAmount').value);
+  if (!name) { $('xErr').textContent = 'Enter a name.'; $('xName').focus(); return; }
+  if (!amount) { $('xErr').textContent = 'Enter an amount above 0, like 250 or 12,50.'; $('xAmount').focus(); return; }
+  if (commit({ debts: put(db.debts, { id: debt?.id || crypto.randomUUID(), name, amount, dir: e.target.elements.dir.value }) })) $('xDlg').close();
+  else $('xErr').textContent = FULL;
+};
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
 $('scale').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { scale = +b.dataset.n; render(); } };
 $('wForm').onsubmit = (e) => {
@@ -914,12 +994,15 @@ function held(el) {
     const w = db.wallets.find((x) => x.id === el.dataset.id);
     menu(el.parentElement, [[w.hidden ? 'Show wallet records' : 'Hide wallet records', () => commit({ wallets: put(db.wallets, { ...w, hidden: !w.hidden }) })], ['Update balance', () => setBalance(w)], ['Edit', () => openW(w)],
       ['Delete', () => { const why = dropW(w); if (why) toast(why); }]]);
+  } else if (el.closest('#debtList')) {
+    const d = db.debts.find((x) => x.id === el.dataset.id);
+    menu(el, [['Edit', () => openD(d)], ['Delete', () => dropD(d)]]);
   } else {
     const t = db.txs.find((x) => x.id === el.dataset.id);
     menu(el, [['Edit', () => open(t)], ['Delete', () => dropT(t)]]);
   }
 }
-for (const root of [$('wallets'), $('list')]) {
+for (const root of [$('wallets'), $('list'), $('debtList')]) {
   let timer, x, y;
   const stop = () => clearTimeout(timer);
   root.addEventListener('pointerdown', (e) => {
@@ -1040,17 +1123,17 @@ async function sync() {
     return res.json();
   };
   try {
-    const { inbox } = await call('GET');
-    const fresh = fromMuse(inbox, db.txs, got());
-    if (inbox.length) localStorage.setItem(GOT, JSON.stringify([...new Set([...got(), ...inbox.map((t) => t.id)])]));
-    if (fresh.length) {
-      const [first] = db.wallets;
-      commit({ txs: [...db.txs, ...fresh.map((t) => (db.wallets.some((w) => w.id === t.wallet) ? t : { ...t, wallet: first.id }))] });
-      toast(`Muse added ${fresh.length} ${fresh.length > 1 ? 'entries' : 'entry'}`);
+    const { ops } = await call('GET');
+    const { count, state } = fromMuse(db, ops, got());
+    if (count) {
+      const before = db;
+      if (!commit(state)) throw new Error('storage');
+      localStorage.setItem(GOT, JSON.stringify([...new Set([...got(), ...ops.map((o) => o.id)])]));
+      toast(`Muse made ${count} change${count > 1 ? 's' : ''}`, () => commit(before));
     }
     // An empty phone (a fresh install) never overwrites the copy on the server.
-    const ids = got(), body = JSON.stringify({ txs: db.txs.map((t) => ({ ...t, name: catName(t) })), wallets: db.wallets, got: ids });
-    if (db.txs.length && body !== sent) {
+    const ids = got(), body = JSON.stringify({ txs: db.txs.map((t) => ({ ...t, name: catName(t) })), wallets: db.wallets, debts: db.debts, looks: db.looks, got: ids });
+    if ((db.txs.length || ids.length) && body !== sent) {
       await call('PUT', body);
       sent = body;
       localStorage.setItem(GOT, JSON.stringify(got().filter((id) => !ids.includes(id))));

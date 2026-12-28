@@ -53,9 +53,17 @@ assert.deepEqual(byCat([odd('constructor'), odd('toString')], 'expense'), [['con
 assert.ok(toCSV([odd('=1,2')], [{ id: 'w', name: 'Cash' }]).includes(`,"'=1,2",`));
 console.log('ok, odd names');
 {
-  const e = { id: 'm', type: 'expense', amount: 420, category: 'something fun', wallet: 'w', note: '', date: '2026-12-02', created: 1 };
-  assert.equal(fromMuse([e], [], [])[0].category, 'fun');
-  assert.equal(fromMuse([{ ...e, category: 'Boat' }], [], [])[0].category, 'Boat');
-  assert.deepEqual([fromMuse([e], [e], []), fromMuse([e], [], ['m']), fromMuse([null, { ...e, amount: -1 }], [], []), fromMuse(undefined, [], [])], [[], [], [], []]);
+  const state = { txs: [{ id: 'a', type: 'expense', amount: 500, category: 'food', wallet: 'main', note: '', date: '2026-12-01', created: 1 }], wallets: [{ id: 'main', name: 'TD', start: 1000 }], debts: [] };
+  const op = (id, kind, action, target, data, isNew) => ({ id, kind, action, target, data, isNew });
+  const run = (...ops) => fromMuse(state, ops, []).state;
+  assert.equal(run(op(1, 'txs', 'put', 'a', { category: 'something fun', amount: 700 })).txs[0].category, 'fun');
+  assert.equal(run(op(1, 'txs', 'put', 'n', { type: 'income', amount: 5, category: 'Boat', wallet: 'main', date: '2026-12-02' }, true)).txs[1].category, 'Boat');
+  assert.equal(run(op(1, 'txs', 'put', 'gone', { amount: 9 })).txs.length, 1);
+  assert.equal(run(op(1, 'txs', 'delete', 'a')).txs.length, 0);
+  assert.equal(run(op(1, 'wallets', 'balance', 'main', 18922)).wallets[0].start, 19422);
+  assert.equal(run(op(1, 'wallets', 'delete', 'main')).wallets[0].name, 'TD');
+  assert.deepEqual(run(op(1, 'debts', 'put', 'd', { name: 'Sam', amount: 100, dir: 'in' }, true)).debts, [{ id: 'd', name: 'Sam', amount: 100, dir: 'in' }]);
+  assert.equal(fromMuse(state, [op('seen', 'txs', 'delete', 'a')], ['seen']).state, state);
+  assert.equal(fromMuse(state, undefined, []).count, 0);
 }
 console.log('ok, muse');
