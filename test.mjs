@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const [core, ui] = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 new Function(ui); // syntax only
-const { parseAmount, sum, inPeriod, shift, byCat, sanitize, merge, toCSV, catchUp, parseStart, rescale, balance, clean, restoreInto } = new Function(core + ';return{parseAmount,sum,inPeriod,shift,byCat,sanitize,merge,toCSV,catchUp,parseStart,rescale,balance,clean,restoreInto}')();
+const { parseAmount, sum, inPeriod, shift, byCat, sanitize, merge, toCSV, catchUp, parseStart, rescale, balance, clean, restoreInto, fromMuse } = new Function(core + ';return{parseAmount,sum,inPeriod,shift,byCat,sanitize,merge,toCSV,catchUp,parseStart,rescale,balance,clean,restoreInto,fromMuse}')();
 
 for (const [text, cents] of [['12.5', 1250], ['$1,250.99', 125099], ['1,250', 125000], ['7,5', 750], ['.5', 50], ['0.1', 10], ['19.99', 1999], ['0', null], ['-5', null], ['abc', null], ['', null], ['1.234', null]])
   assert.equal(parseAmount(text), cents, text);
@@ -52,3 +52,10 @@ const odd = (category) => ({ id: category, type: 'expense', amount: 100, categor
 assert.deepEqual(byCat([odd('constructor'), odd('toString')], 'expense'), [['constructor', 100], ['toString', 100]]);
 assert.ok(toCSV([odd('=1,2')], [{ id: 'w', name: 'Cash' }]).includes(`,"'=1,2",`));
 console.log('ok, odd names');
+{
+  const e = { id: 'm', type: 'expense', amount: 420, category: 'something fun', wallet: 'w', note: '', date: '2026-12-02', created: 1 };
+  assert.equal(fromMuse([e], [], [])[0].category, 'fun');
+  assert.equal(fromMuse([{ ...e, category: 'Boat' }], [], [])[0].category, 'Boat');
+  assert.deepEqual([fromMuse([e], [e], []), fromMuse([e], [], ['m']), fromMuse([null, { ...e, amount: -1 }], [], []), fromMuse(undefined, [], [])], [[], [], [], []]);
+}
+console.log('ok, muse');
