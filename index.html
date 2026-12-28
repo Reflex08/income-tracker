@@ -438,6 +438,8 @@ h1{margin-top:10px}
 #months .empty{padding:14px;margin:0}
 #months .add{width:32px;height:32px;margin:-7px 0 -7px 6px;border-radius:50%;vertical-align:middle;color:var(--blue)}
 #months .add svg{width:16px;height:16px;fill:currentColor;stroke:none}
+#dlg .line[hidden]{display:none}
+.f select{display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:14px;background:var(--inner);padding:0 14px;font-size:17px;color:#fff;-webkit-appearance:none;appearance:none}
 </style>
 </head>
 <body>
@@ -485,7 +487,7 @@ h1{margin-top:10px}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored on this phone (and on your own server if Muse is connected). Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 41</p>
+  <p class="note">Version 42</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -535,7 +537,8 @@ h1{margin-top:10px}
   </div>
   <label class="f">Name<input id="xName" maxlength="60" autocomplete="off"></label>
   <label class="f">Amount<input id="xAmount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
-  <label class="f" id="xDayRow">Day of the month (optional)<input id="xDay" inputmode="numeric" autocomplete="off" maxlength="2"></label>
+  <label class="f" id="xDayRow">Day of the month, entered by itself at 8:00<input id="xDay" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="18"></label>
+  <div id="xMore"><label class="f">Wallet<select id="xWallet"></select></label><label class="f">Category<select id="xCat"></select></label></div>
   <p id="xErr" class="err" role="alert"></p>
   <div class="act"><button type="button" data-close>Cancel</button><button type="button" id="xDel" class="del">Delete</button><button type="submit">Save</button></div>
 </form></dialog>
@@ -607,6 +610,28 @@ const sanitize = (list) => (Array.isArray(list) ? list : [])
   .map((t) => ({ id: String(t.id), type: t.type, amount: t.amount, category: String(t.category), wallet: String(t.wallet), note: String(t.note || '').slice(0, 120), date: t.date, created: Number(t.created) || 0, ...(Number.isInteger(t.repeat) && t.repeat >= 1 && t.repeat <= 31 && { repeat: t.repeat }), ...(Number.isInteger(t.qty) && t.qty > 1 && { qty: t.qty }), ...(/^\d\d:\d\d$/.test(t.time) && { time: t.time }) }));
 // A repeating entry carries its day of the month, and only the newest copy carries it.
 // Copy ids come from the date, so a restored backup cannot double them.
+// A monthly item with a day is entered by itself at 8:00 that day. `done` is the last month dealt with,
+// so nothing is back-dated on a new item and a deleted entry does not come back. now: 'YYYY-MM-DDTHH:MM'.
+function monthly(debts, txs, wallets, now) {
+  const add = [];
+  let changed = false;
+  const next = debts.map((d) => {
+    if (!d.day || (d.dir !== 'pay' && d.dir !== 'make')) return d;
+    const date = (m) => `${m}-${String(Math.min(d.day, new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate())).padStart(2, '0')}`;
+    const due = (m) => `${date(m)}T08:00` <= now;
+    let done = d.done || (due(now.slice(0, 7)) ? now.slice(0, 7) : shift(now.slice(0, 7), -1));
+    for (let m = shift(done, 1); due(m); m = shift(m, 1)) {
+      const type = d.dir === 'make' ? 'income' : 'expense';
+      add.push({ id: `m-${d.id}-${date(m)}`, type, amount: d.amount, category: d.category || (type === 'income' ? 'other-inc' : 'Normal Expenses'),
+        wallet: wallets.some((w) => w.id === d.wallet) ? d.wallet : wallets[0].id, note: d.name, date: date(m), time: '08:00', created: Date.parse(`${date(m)}T08:00`) });
+      done = m;
+    }
+    if (done === d.done) return d;
+    changed = true;
+    return { ...d, done };
+  });
+  return changed ? { debts: next, txs: [...txs, ...add.filter((t) => !txs.some((x) => x.id === t.id))] } : null;
+}
 function catchUp(txs, now) {
   const out = [];
   let added = false;
@@ -628,7 +653,7 @@ const items = (x) => (Array.isArray(x) ? x : []).filter((i) => i && i.id && i.na
 function clean(d) {
   const wallets = items(d?.wallets).filter((w) => Number.isInteger(w.start)).map((w) => ({ id: String(w.id), name: String(w.name).slice(0, 40), start: w.start, ...(w.hidden === true && { hidden: true }) }));
   if (!wallets.length) wallets.push({ id: 'main', name: 'Main', start: 0 });
-  const debts = items(d?.debts).filter((x) => Number.isInteger(x.amount) && x.amount > 0 && ['in', 'out', 'pay', 'make'].includes(x.dir)).map((x) => ({ id: String(x.id), name: String(x.name).slice(0, 60), amount: x.amount, dir: x.dir, ...(Number.isInteger(x.day) && x.day >= 1 && x.day <= 31 && { day: x.day }) }));
+  const debts = items(d?.debts).filter((x) => Number.isInteger(x.amount) && x.amount > 0 && ['in', 'out', 'pay', 'make'].includes(x.dir)).map((x) => ({ id: String(x.id), name: String(x.name).slice(0, 60), amount: x.amount, dir: x.dir, ...(Number.isInteger(x.day) && x.day >= 1 && x.day <= 31 && { day: x.day }), ...(typeof x.wallet === 'string' && { wallet: x.wallet }), ...(typeof x.category === 'string' && { category: x.category.slice(0, 60) }), ...(/^\d{4}-\d{2}$/.test(x.done) && { done: x.done }) }));
   const txs = sanitize(d?.txs).map((t) => (wallets.some((w) => w.id === t.wallet) ? t : { ...t, wallet: wallets[0].id }));
   const looks = Object.fromEntries(Object.entries(d?.looks || {}).filter(([, l]) => Array.isArray(l) && /^#[0-9a-f]{6}$/i.test(l[0]) && typeof l[1] === 'string' && l[1].length <= 30));
   return { txs, wallets, debts, ...(Object.keys(looks).length && { looks }) };
@@ -790,7 +815,7 @@ function chart() {
   // A list the user fills in by hand. It is stored with the debts (dir pay/make) and never touches a wallet.
   const part = (title, dir) => {
     const l = db.debts.filter((d) => d.dir === dir);
-    return section(`${title}<button type="button" class="add" data-add="${dir}" aria-label="Add to ${title}">${fa('plus')}</button>`, money(l.reduce((n, d) => n + d.amount, 0)), l.map((d) => card(d.id, [dir === 'make' ? '#00b403' : '#ff3126', 'money-bill'], d.name, [d.day && `On day ${d.day}`], money(d.amount), dir === 'pay')).join('') || '<p class="empty">Nothing yet.</p>');
+    return section(`${title}<button type="button" class="add" data-add="${dir}" aria-label="Add to ${title}">${fa('plus')}</button>`, money(l.reduce((n, d) => n + d.amount, 0)), l.map((d) => card(d.id, [dir === 'make' ? '#00b403' : '#ff3126', 'money-bill'], d.name, [d.day ? `On day ${d.day} at 8:00` : 'No day, not entered by itself'], money(d.amount), dir === 'pay')).join('') || '<p class="empty">Nothing yet.</p>');
   };
   const total = (dir) => db.debts.reduce((n, d) => (d.dir === dir ? n + d.amount : n), 0);
   $('months').innerHTML = `<h2>Every month</h2>${part('I pay', 'pay')}${part('I make', 'make')}`
@@ -833,9 +858,16 @@ function slide(el, i) {
   el.style.setProperty('--i', i);
   if (was !== '' && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate?.([{ scale: '1' }, { scale: '1.22 1.12' }, { scale: '1' }], { pseudoElement: '::before', duration: 380, easing: 'ease-out' });
 }
+function runMonthly() {
+  const run = monthly(db.debts, db.txs, db.wallets, `${today()}T${new Date().toTimeString().slice(0, 5)}`);
+  return run ? commit(run) : false;
+}
+// The app may be sitting open when 8:00 comes.
+setInterval(() => { if (!document.hidden) runMonthly(); }, 60000);
 function render() {
   const due = catchUp(db.txs, today());
   if (due !== db.txs && commit({ txs: due })) return;
+  if (runMonthly()) return;
   const { txs, wallets } = db;
   for (const [id] of TABS) $('p-' + id).hidden = id !== tab;
   $('tabs').innerHTML = TABS.map(([id, label, icon]) => `<button data-t="${id}"${id === tab ? ' aria-current="page"' : ''}>${fa(icon)}${label}</button>`).join('');
@@ -893,6 +925,8 @@ function open(t) {
   $('time').value = t ? t.time || '' : new Date().toTimeString().slice(0, 5);
   $('err').textContent = '';
   $('repeat').checked = !!t?.repeat;
+  // New repeats are made under Every month; the switch stays only to turn an old one off.
+  $('repeat').closest('label').hidden = !t?.repeat;
   showCats(type, t?.category);
   $('dlg').showModal();
   $('dlg').scrollTop = 0;
@@ -933,6 +967,12 @@ $('months').onclick = (e) => {
   if (add) { openD(null, true); $('xForm').elements.dir.value = add.dataset.add; }
 };
 let debt = null;
+function pickCats(dir, picked) {
+  const type = dir === 'make' ? 'income' : 'expense';
+  const want = picked || (type === 'income' ? 'other-inc' : 'Normal Expenses');
+  $('xCat').innerHTML = catList(type).map(([v, l]) => `<option value="${esc(v)}"${v === want ? ' selected' : ''}>${esc(l)}</option>`).join('');
+}
+$('xForm').onchange = (e) => { if (e.target.name === 'dir' && !$('xMore').hidden) pickCats(e.target.value); };
 function openD(d, monthly) {
   debt = d;
   $('xT').textContent = `${d ? 'Edit' : 'New'} ${monthly ? 'monthly' : 'debt'}`;
@@ -944,6 +984,11 @@ function openD(d, monthly) {
   $('xDayRow').hidden = !monthly;
   $('xDay').value = d?.day || '';
   $('xForm').elements.dir.value = d?.dir || (monthly ? 'pay' : 'out');
+  $('xMore').hidden = !monthly;
+  if (monthly) {
+    $('xWallet').innerHTML = db.wallets.map((w) => `<option value="${esc(w.id)}"${w.id === d?.wallet ? ' selected' : ''}>${esc(w.name)}</option>`).join('');
+    pickCats(d?.dir || 'pay', d?.category);
+  }
   $('xName').value = d?.name || ''; $('xAmount').value = d ? (d.amount / 100).toFixed(2) : ''; $('xErr').textContent = '';
   $('xDel').hidden = !d; $('xDlg').showModal();
 }
@@ -959,7 +1004,7 @@ $('xForm').onsubmit = (e) => {
   if (!amount) { $('xErr').textContent = 'Enter an amount above 0, like 250 or 12,50.'; $('xAmount').focus(); return; }
   const day = Number($('xDay').value.trim());
   if (!Number.isInteger(day) || day < 0 || day > 31) { $('xErr').textContent = 'The day is a number from 1 to 31, or empty.'; $('xDay').focus(); return; }
-  if (commit({ debts: put(db.debts, { id: debt?.id || crypto.randomUUID(), name, amount, dir: e.target.elements.dir.value, ...(day && { day }) }) })) $('xDlg').close();
+  if (commit({ debts: put(db.debts, { id: debt?.id || crypto.randomUUID(), name, amount, dir: e.target.elements.dir.value, ...(day && { day }), ...(!$('xMore').hidden && { wallet: $('xWallet').value, category: $('xCat').value }), ...(day && debt?.done && { done: debt.done }) }) })) $('xDlg').close();
   else $('xErr').textContent = FULL;
 };
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();

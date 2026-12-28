@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const [core, ui] = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 new Function(ui); // syntax only
-const { parseAmount, sum, inPeriod, shift, byCat, sanitize, merge, toCSV, catchUp, parseStart, rescale, balance, clean, restoreInto, fromMuse } = new Function(core + ';return{parseAmount,sum,inPeriod,shift,byCat,sanitize,merge,toCSV,catchUp,parseStart,rescale,balance,clean,restoreInto,fromMuse}')();
+const { parseAmount, sum, inPeriod, shift, byCat, sanitize, merge, toCSV, catchUp, monthly, parseStart, rescale, balance, clean, restoreInto, fromMuse } = new Function(core + ';return{parseAmount,sum,inPeriod,shift,byCat,sanitize,merge,toCSV,catchUp,monthly,parseStart,rescale,balance,clean,restoreInto,fromMuse}')();
 
 for (const [text, cents] of [['12.5', 1250], ['$1,250.99', 125099], ['1,250', 125000], ['7,5', 750], ['.5', 50], ['0.1', 10], ['19.99', 1999], ['0', null], ['-5', null], ['abc', null], ['', null], ['1.234', null]])
   assert.equal(parseAmount(text), cents, text);
@@ -41,6 +41,15 @@ assert.deepEqual(run.map((t) => [t.date, t.repeat]), [['2026-01-31', undefined],
 assert.equal(catchUp(run, '2026-04-29'), run);
 assert.equal(merge(run, catchUp(rent, '2026-02-28')).length, 3);
 assert.deepEqual(sanitize(run), run);
+const bill = [{ id: 'c', name: 'Claude', amount: 3176, dir: 'pay', day: 18 }], purse = [{ id: 'w' }];
+const first = monthly(bill, [], purse, '2026-12-28T19:00');
+assert.deepEqual([first.txs.length, first.debts[0].done], [0, '2026-12']);
+assert.equal(monthly(first.debts, [], purse, '2027-01-18T07:59'), null);
+const paid = monthly(first.debts, [], purse, '2027-01-18T08:00');
+assert.deepEqual(paid.txs.map((t) => [t.date, t.time, t.amount, t.note, t.wallet, t.type]), [['2027-01-18', '08:00', 3176, 'Claude', 'w', 'expense']]);
+assert.equal(monthly(paid.debts, paid.txs, purse, '2027-01-30T09:00'), null);
+assert.equal(monthly(paid.debts, [], purse, '2027-03-20T09:00').txs.length, 2);
+assert.equal(monthly([{ ...bill[0], day: 31, done: '2027-01' }], [], purse, '2027-02-28T08:00').txs[0].date, '2027-02-28');
 console.log('ok');
 assert.deepEqual(byCat([{ type: 'expense', category: 'Car', amount: 5 }, { type: 'expense', category: '', amount: 1 }], 'expense'), [['Car', 5], ['Other', 1]]);
 {
