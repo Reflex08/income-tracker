@@ -237,7 +237,8 @@ h1+.head{margin-top:0}
 @media (prefers-reduced-motion:reduce){#mDlg .lift{animation:none}}
 #mDlg .tx.lift{display:flex;padding:8px 10px 8px 14px}
 /* Holding must not start text selection; typing boxes still can. */
-body,dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mDlg :focus:not(:focus-visible),#mDlg>div:first-child:focus{outline:0}
 input{-webkit-user-select:text;user-select:text}
 #mDlg::backdrop{background:#0008}
 </style>
@@ -277,7 +278,7 @@ input{-webkit-user-select:text;user-select:text}
   <div class="group"><button class="action" id="backup">Back up</button><button class="action" id="history">Load my history</button><button class="action" id="restore">Restore from backup</button><button class="action" id="csv">Export spreadsheet (CSV)</button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 8</p>
+  <p class="note">Version 9</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -318,7 +319,7 @@ input{-webkit-user-select:text;user-select:text}
   <label class="find glass"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg><input id="pFind" type="search" placeholder="Search" aria-label="Search" autocomplete="off"></label>
 </dialog>
 
-<dialog id="mDlg" aria-label="Actions"><div></div></dialog>
+<dialog id="mDlg" aria-label="Actions"><div tabindex="-1" autofocus></div></dialog>
 
 <dialog id="wDlg" aria-labelledby="wT"><form id="wForm" novalidate>
   <h2 id="wT"></h2>
@@ -786,6 +787,7 @@ for (const root of [$('wallets'), $('list')]) {
   root.addEventListener('contextmenu', (e) => { const el = e.target.closest('[data-id]'); if (el) { e.preventDefault(); stop(); if (!$('mDlg').open) held(el); } });
   root.addEventListener('click', (e) => { const el = e.target.closest('[data-id]'); if (el && !e.detail) held(el); });
 }
+addEventListener('selectstart', (e) => { if (!e.target.closest?.('input')) e.preventDefault(); });
 $('mDlg').onclick = (e) => { if (e.target === $('mDlg')) $('mDlg').close(); };
 
 // The share sheet is how an iPhone Home Screen app saves to Files; elsewhere, download.
