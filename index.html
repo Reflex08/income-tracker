@@ -226,7 +226,7 @@ h1+.head{margin-top:0}
 </section>
 <section id="p-settings" hidden>
   <h1>Settings</h1>
-  <div class="group"><button class="action" id="backup">Back up</button><button class="action" id="restore">Restore from backup</button><button class="action" id="csv">Export spreadsheet (CSV)</button></div>
+  <div class="group"><button class="action" id="backup">Back up</button><button class="action" id="history">Load my history</button><button class="action" id="restore">Restore from backup</button><button class="action" id="csv">Export spreadsheet (CSV)</button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
@@ -640,13 +640,32 @@ async function send(name, type, text) {
 }
 $('backup').onclick = () => send(`income-backup-${today()}.json`, 'application/json', JSON.stringify(db));
 $('csv').onclick = () => send(`income-${today()}.csv`, 'text/csv', '\ufeff' + toCSV(db.txs, db.wallets));
+// history.enc is public, so only the long random password protects it (salt 16, iv 12, AES-GCM).
+$('history').onclick = async () => {
+  const pass = prompt('Paste your history password')?.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!pass) return;
+  try {
+    const res = await fetch('history.enc');
+    if (!res.ok) return toast('Could not download your history. Check your connection.');
+    const b = new Uint8Array(await res.arrayBuffer()), c = crypto.subtle;
+    const base = await c.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await c.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    bringIn(new TextDecoder().decode(await c.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, key, b.slice(28))));
+  } catch (e) {
+    toast(e.name === 'OperationError' ? 'Wrong password.' : 'Could not load your history. Check your connection.');
+  }
+};
 $('restore').onclick = () => $('file').click();
 $('file').onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  let old = null;
-  try { const d = JSON.parse(await file.text()); if (Array.isArray(d.txs)) old = clean(d); } catch {}
+  const text = await file.text().catch(() => '');
   e.target.value = '';
+  bringIn(text);
+};
+function bringIn(text) {
+  let old = null;
+  try { const d = JSON.parse(text); if (Array.isArray(d.txs)) old = clean(d); } catch {}
   if (!old) return toast('That is not a backup from this app.');
   const before = db;
   if (commit(restoreInto(db, old))) toast(`${db.txs.length - before.txs.length} entries restored`, () => commit(before));
