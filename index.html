@@ -308,18 +308,17 @@ input{-webkit-user-select:text;user-select:text}
 #cscale::before{top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3);border-radius:16px;background:#69696f}
 #scale button,#cscale button,.tabs button{position:relative;z-index:1}
 #scale [aria-pressed=true],#cscale [aria-pressed=true],.tabs [aria-current=page]{background:none}
-.tabs button,.seg button{transition:color .3s,transform .2s,opacity .2s}
-#p-tx,#p-charts,#p-settings{animation:fade .25s ease}
+.tabs button,.seg button{transition:color .3s,scale .2s,opacity .2s}
 dialog[open]:not(#mDlg){animation:up .4s var(--ease)}
 #dlg[open]{animation:in .4s var(--ease)}
-dialog.out:not(#mDlg){animation:down .25s ease-in forwards}
-#dlg.out{animation:away .25s ease-in forwards}
+dialog.out:not(#mDlg){animation:down .35s var(--ease) forwards}
+#dlg.out{animation:away .35s var(--ease) forwards}
 dialog[open]::backdrop{animation:fade .3s}
 #mDlg>div:first-child{animation:pop .2s var(--ease)}
 #toast{animation:rise .3s var(--ease)}
-button{transition:transform .2s,opacity .2s,background-color .25s}
+button{transition:scale .2s,opacity .2s,background-color .25s}
 button:active{opacity:.6;transition-duration:0s}
-.glass:active,#addW:active,.wallet:active,.save:active{transform:scale(.92)}
+button.glass:active,#addW:active,.wallet:active,.save:active{scale:.92}
 .tx:active,.set:active,.more:active,.action:active{background-color:#ffffff14;opacity:1}
 #list .group{content-visibility:auto;contain-intrinsic-size:auto 140px}
 @keyframes fade{from{opacity:0}}
@@ -333,8 +332,8 @@ button:active{opacity:.6;transition-duration:0s}
 /* Categories is a full screen like the old app; the wallet picker stays a sheet. */
 #pBig{display:none}
 #pDlg.page{margin:0;width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:#000}
-#pDlg.page[open]{animation:in .4s var(--ease)}
-#pDlg.page.out{animation:away .25s ease-in forwards}
+#pDlg.page[open]{animation:up .42s var(--ease)}
+#pDlg.page.out{animation:down .35s var(--ease) forwards}
 #pDlg.page header{position:fixed;left:0;right:0;top:0;height:calc(54px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:none;border-bottom:1px solid transparent;transition:background-color .25s,border-color .25s}
 #pDlg.page h2{opacity:0;transition:opacity .2s}
 #pDlg.page.up header{background:rgba(18,18,18,.86);border-color:#2c2c2e;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
@@ -347,6 +346,29 @@ button:active{opacity:.6;transition-duration:0s}
 #pDlg.page #pList .tx.new{min-height:48px;gap:17px;padding:0 14px 0 18px;font-size:16px}
 #pDlg.page #pList .new+.tx::before{display:none}
 #pDlg.page .find{height:47px;margin:auto 28px 16px;bottom:max(16px,calc(env(safe-area-inset-bottom) - 5px));background:rgba(48,48,50,.7)}
+/* Timings and directions read off a screen recording of the old app. */
+main{transition:transform .42s var(--ease)}
+body.pushed main{transform:translateX(-30%)}
+#mDlg.out>div:first-child{animation:shrink .18s ease-in forwards}
+#plot path{transform-box:view-box;transform-origin:0 182px;animation:grow .7s var(--ease)}
+.sum summary svg{animation:turn .4s var(--ease)}
+.bar .seg{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.bar .seg::before,#pDlg .kinds::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:21px;background:#000;transition:transform .38s var(--ease)}
+.bar .seg:has(input[value=income]:checked)::before{transform:translateX(100%)}
+.bar .seg label{z-index:1}
+.bar .seg input:checked+span{background:none}
+#pDlg .kinds{position:relative}
+#pDlg .kinds::before{top:6px;bottom:6px;left:6px;width:calc(50% - 7px);background:#69696f;border-radius:17px}
+#pDlg .kinds button{position:relative}
+#pDlg .kinds [aria-pressed=true]{background:none}
+#pDlg .kinds[data-i="1"]::before{transform:translateX(calc(100% + 2px))}
+#pDlg .kinds.moved[data-i="1"]::before{animation:toRight .38s var(--ease)}
+#pDlg .kinds.moved[data-i="0"]::before{animation:toLeft .38s var(--ease)}
+@keyframes shrink{to{transform:scale(.8);opacity:0}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes turn{from{rotate:-90deg}}
+@keyframes toRight{from{transform:none}}
+@keyframes toLeft{from{transform:translateX(calc(100% + 2px))}}
 </style>
 </head>
 <body>
@@ -382,7 +404,7 @@ button:active{opacity:.6;transition-duration:0s}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 20</p>
+  <p class="note">Version 21</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -595,7 +617,7 @@ function chart() {
   const names = [...new Set(db.txs.map(catName))];
   $('fc').innerHTML = options('All categories', names.map((n) => [n, n]), fc);
   $('fwBtn').classList.toggle('on', !fw); $('fcBtn').classList.toggle('on', !!fc);
-  [...$('cscale').children].forEach((b, i) => { b.setAttribute('aria-pressed', +b.dataset.n === cscale); if (+b.dataset.n === cscale) $('cscale').style.setProperty('--i', i); });
+  [...$('cscale').children].forEach((b, i) => { b.setAttribute('aria-pressed', +b.dataset.n === cscale); if (+b.dataset.n === cscale) slide($('cscale'), i); });
   const txs = db.txs.filter((t) => (fw ? t.wallet === fw : !db.wallets.some((w) => w.hidden && w.id === t.wallet)) && (!fc || catName(t) === fc));
   const y = +at.slice(0, 4), ym = at.slice(0, 7);
   const keys = cscale === 7 ? Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`)
@@ -643,16 +665,24 @@ addEventListener('scroll', () => {
   limit += 30; render();
 }, { passive: true });
 // Screens slide away before they close. Reopening cancels a close that is still sliding.
-for (const id of ['dlg', 'pDlg']) {
+for (const id of ['dlg', 'pDlg', 'wDlg', 'mDlg']) {
   const d = $(id), shut = d.close.bind(d), show = d.showModal.bind(d);
   let leaving;
   d.close = () => {
     if (!d.open || leaving) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return shut();
     d.classList.add('out');
-    leaving = setTimeout(() => { leaving = 0; d.classList.remove('out'); shut(); }, 250);
+    if (id === 'dlg') document.body.classList.remove('pushed');
+    leaving = setTimeout(() => { leaving = 0; d.classList.remove('out'); shut(); }, id === 'mDlg' ? 180 : 340);
   };
-  d.showModal = () => { if (leaving) { clearTimeout(leaving); leaving = 0; d.classList.remove('out'); } if (!d.open) show(); };
+  d.showModal = () => { if (leaving) { clearTimeout(leaving); leaving = 0; d.classList.remove('out'); } if (!d.open) show(); if (id === 'dlg') document.body.classList.add('pushed'); };
+  d.addEventListener('close', () => { if (id === 'dlg') document.body.classList.remove('pushed'); });
+}
+function slide(el, i) {
+  const was = el.style.getPropertyValue('--i');
+  if (was === String(i)) return;
+  el.style.setProperty('--i', i);
+  if (was !== '' && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate?.([{ scale: '1' }, { scale: '1.22 1.12' }, { scale: '1' }], { pseudoElement: '::before', duration: 380, easing: 'ease-out' });
 }
 function render() {
   const due = catchUp(db.txs, today());
@@ -660,9 +690,9 @@ function render() {
   const { txs, wallets } = db;
   for (const [id] of TABS) $('p-' + id).hidden = id !== tab;
   $('tabs').innerHTML = TABS.map(([id, label, icon]) => `<button data-t="${id}"${id === tab ? ' aria-current="page"' : ''}>${fa(icon)}${label}</button>`).join('');
-  $('tabs').style.setProperty('--i', TABS.findIndex(([id]) => id === tab));
-  [...$('scale').children].forEach((b, i) => { b.setAttribute('aria-pressed', +b.dataset.n === scale); if (+b.dataset.n === scale) $('scale').style.setProperty('--i', i); });
-  if (scale !== drawn) { drawn = scale; $('list').animate?.([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280, easing: 'ease-out' }); }
+  slide($('tabs'), TABS.findIndex(([id]) => id === tab));
+  [...$('scale').children].forEach((b, i) => { b.setAttribute('aria-pressed', +b.dataset.n === scale); if (+b.dataset.n === scale) slide($('scale'), i); });
+  drawn = scale;
   $('wTotal').textContent = signed(wallets.filter((w) => !w.hidden).reduce((n, w) => n + balance(w, txs), 0));
   $('wallets').innerHTML = wallets.map((w) => `<div class="wallet${w.hidden ? ' off' : ''}"><button data-id="${esc(w.id)}"><u style="--c:${walletLook(w.name)[0]}">${fa(walletLook(w.name)[1])}</u><span><b>${esc(w.name)}</b><small>${money(balance(w, txs))}</small></span></button><button class="eye" data-eye="${esc(w.id)}" aria-pressed="${!w.hidden}" aria-label="Count ${esc(w.name)} in total">${fa(w.hidden ? 'eye-slash' : EYE)}</button></div>`).join('');
 
@@ -903,14 +933,14 @@ async function send(name, type, text) {
   a.href = URL.createObjectURL(file); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function catSheet(type) {
+function catSheet(type, moved) {
   const names = Object.entries(CATS[type]);
   const own = db.txs.filter((t) => t.type === type && !Object.hasOwn(CATS[type], t.category)).map((t) => [t.category, t.category]);
   $('pT').textContent = 'Categories';
   asPage(true);
   $('pFind').value = '';
-  $('pList').onclick = (e) => { const b = e.target.closest('[data-type]'); if (b) catSheet(b.dataset.type); };
-  $('pList').innerHTML = `<div class="kinds">${[['expense', 'Spending'], ['income', 'Earning']].map(([k, label]) => `<button type="button" data-type="${k}" aria-pressed="${k === type}">${label}</button>`).join('')}</div>`
+  $('pList').onclick = (e) => { const b = e.target.closest('[data-type]'); if (b && b.getAttribute('aria-pressed') !== 'true') catSheet(b.dataset.type, true); };
+  $('pList').innerHTML = `<div class="kinds${moved ? ' moved' : ''}" data-i="${type === 'income' ? 1 : 0}">${[['expense', 'Spending'], ['income', 'Earning']].map(([k, label]) => `<button type="button" data-type="${k}" aria-pressed="${k === type}">${label}</button>`).join('')}</div>`
     + [...names, ...new Map(own)].map(([key, label]) => card(key, lookOf(type, key), label, [], '')).join('');
   if (!$('pDlg').open) $('pDlg').showModal();
 }
