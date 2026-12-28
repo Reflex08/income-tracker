@@ -188,7 +188,6 @@ h1+.head{margin-top:0}
 .tabs{width:min(528px,calc(100% - 42px));height:61px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 13px))}
 .tabs svg{width:34px;height:28px;margin:-3px 0}
 .tabs button{position:relative}
-.tabs [data-t=debts]::after{content:"$";position:absolute;top:19px;font-size:13px;font-weight:800;color:#000}
 .tabs button{font-size:10px;gap:4px}
 .line>svg.fa{width:20px;height:18px}
 .line.go{width:100%;text-align:left}
@@ -242,6 +241,18 @@ h1+.head{margin-top:0}
 input{-webkit-user-select:text;user-select:text}
 #mDlg::backdrop{background:#0008}
 #mDlg>div:first-child button.on{background:#ffffff24}
+[tabindex="-1"]:focus{outline:0}
+/* Row sizes read off the old app's edit screen. Typing boxes stay 16px or iPhone zooms in. */
+#form{padding-top:max(10px,env(safe-area-inset-top))}
+#dlg .line{min-height:50px;font-size:15px;font-weight:300}
+#dlg .line input,#dlg .val{font-size:16px;font-weight:300;min-height:40px;padding-top:8px;padding-bottom:8px}
+#dlg #repeat{min-height:31px;padding:0}
+#dlg #cur{font-size:15px}
+#dlg .line::-webkit-date-and-time-value,#dlg .line input::-webkit-date-and-time-value{text-align:right}
+#dlg h3{font-size:16px;margin:24px 0 8px}
+#dlg .editing h1{font-size:16px;margin-bottom:18px}
+#mDlg>div:first-child{padding:8px}
+#mDlg>div:first-child button{border-radius:22px;padding:0 12px 0 54px}
 </style>
 </head>
 <body>
@@ -255,11 +266,6 @@ input{-webkit-user-select:text;user-select:text}
   <div class="head"><span>Wallets</span><span id="wTotal"></span></div>
   <div class="strip"><button id="addW" aria-label="Add wallet"><i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></button><div id="wallets"></div></div>
   <div id="list"></div>
-</section>
-<section id="p-debts" hidden>
-  <h1>Debts</h1>
-  <div id="debts"></div>
-  <div class="head"></div><div class="group"><button class="action" id="addD">Add debt</button></div>
 </section>
 <section id="p-charts" hidden>
   <div class="icons">
@@ -279,14 +285,14 @@ input{-webkit-user-select:text;user-select:text}
   <div class="group"><button class="action" id="backup">Back up</button><button class="action" id="history">Load my history</button><button class="action" id="restore">Restore from backup</button><button class="action" id="csv">Export spreadsheet (CSV)</button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 10</p>
+  <p class="note">Version 12</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
 <nav class="tabs glass" id="tabs"></nav>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 
-<dialog id="dlg" aria-labelledby="dlgT"><form id="form" novalidate>
+<dialog id="dlg" aria-labelledby="dlgT"><form id="form" novalidate tabindex="-1" autofocus>
   <div class="bar">
     <button type="button" class="glass round" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="seg glass" id="types"><label><input type="radio" name="type" value="expense"><span>Spending</span></label><label><input type="radio" name="type" value="income"><span>Earning</span></label></div>
@@ -311,11 +317,10 @@ input{-webkit-user-select:text;user-select:text}
     <label class="line"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120l0 136c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2 280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"/></svg><span>Time</span><input id="time" type="time"></label>
     <label class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>Repeat monthly</span><input id="repeat" type="checkbox" role="switch"></label>
   </div>
-  <button type="button" id="del" class="del">Delete</button>
 </form></dialog>
 
 <dialog id="pDlg" aria-labelledby="pT">
-  <header><h2 id="pT"></h2><button type="button" class="glass round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <header><h2 id="pT" tabindex="-1" autofocus></h2><button type="button" class="glass round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="group" id="pList"></div>
   <label class="find glass"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg><input id="pFind" type="search" placeholder="Search" aria-label="Search" autocomplete="off"></label>
 </dialog>
@@ -328,18 +333,6 @@ input{-webkit-user-select:text;user-select:text}
   <label class="f">Starting balance (use a minus sign for a card you owe on)<input id="wStart" autocomplete="off" placeholder="0.00"></label>
   <p id="wErr" class="err" role="alert"></p>
   <div class="act"><button type="button" data-close>Cancel</button><button type="button" id="wDel" class="del">Delete</button><button type="submit">Save</button></div>
-</form></dialog>
-
-<dialog id="dDlg" aria-labelledby="dT"><form id="dForm" novalidate>
-  <h2 id="dT"></h2>
-  <fieldset class="two"><legend>Who owes</legend>
-    <label class="chip"><input type="radio" name="dir" value="in"><span>They owe me</span></label>
-    <label class="chip"><input type="radio" name="dir" value="out"><span>I owe them</span></label>
-  </fieldset>
-  <label class="f">Name<input id="dName" maxlength="60" autocomplete="off"></label>
-  <label class="f">Amount<input id="dAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
-  <p id="dErr" class="err" role="alert"></p>
-  <div class="act"><button type="button" data-close>Cancel</button><button type="button" id="dDel">Settled</button><button type="submit">Save</button></div>
 </form></dialog>
 
 <script id="core">
@@ -543,12 +536,12 @@ function chart() {
 const EYE = 'eye';
 const NOTE = 'money-bill';
 const CARD = 'dollar-sign';
-const TABS = [['tx', 'Transactions', 'money-bill-1'], ['debts', 'Debts', 'weight-hanging'], ['charts', 'Charts', 'chart-line'], ['settings', 'Settings', 'gear']];
+const TABS = [['tx', 'Transactions', 'money-bill-1'], ['charts', 'Charts', 'chart-line'], ['settings', 'Settings', 'gear']];
 
 function render() {
   const due = catchUp(db.txs, today());
   if (due !== db.txs && commit({ txs: due })) return;
-  const { txs, wallets, debts } = db;
+  const { txs, wallets } = db;
   for (const [id] of TABS) $('p-' + id).hidden = id !== tab;
   $('tabs').innerHTML = TABS.map(([id, label, icon]) => `<button data-t="${id}"${id === tab ? ' aria-current="page"' : ''}>${fa(icon)}${label}</button>`).join('');
   for (const b of $('scale').children) b.setAttribute('aria-pressed', +b.dataset.n === scale);
@@ -563,11 +556,6 @@ function render() {
     return section(scale === 7 ? day(k + '-01', { month: 'short', year: 'numeric' }) : k, signed(net(l)), rows.map(([n, x]) => card('', x.look, n, [], signed(x.v), x.v < 0)).join('') + (all.length > 4 ? `<button class="more" data-more="${k}">${shown.has(k) ? 'Show less' : 'Show all'}</button>` : ''), 'cat');
   }).join('') || '<p class="empty">No transactions yet. Tap + to add one.</p>';
 
-  $('debts').innerHTML = [['in', 'Owed to me', '+ '], ['out', 'I owe', '- ']].map(([dir, label, sign]) => {
-    const l = debts.filter((d) => d.dir === dir);
-    return l.length ? section(label, sign + money(l.reduce((n, d) => n + d.amount, 0)), l.map((d) => card(d.id, [dir === 'in' ? '#00b403' : '#ff3126', CARD], d.name, [], money(d.amount), dir === 'out')).join('')) : '';
-  }).join('') || '<p class="empty">No debts.</p>';
-
   if (tab === 'charts') chart();
 }
 
@@ -576,7 +564,7 @@ function ready() {
   $('wname').textContent = $('wpick').selectedOptions[0]?.text || '';
   $('cname').innerHTML = c ? (FA[lookOf(type, c)[1]] ? fa(lookOf(type, c)[1]) : '') + esc($('cats').selectedOptions[0].text) : 'Select';
   $('cur').hidden = !price;
-  $('amount').style.width = `${Math.max(4.5, price.length + .5)}ch`;
+  $('amount').style.width = `${price ? price.length + .3 : 4.5}ch`;
   const off = !parseAmount(price) || !c || (!!editing && !dirty);
   $('save').setAttribute('aria-disabled', off);
 }
@@ -599,7 +587,6 @@ function open(t) {
   $('date').value = t?.date || today();
   $('time').value = t ? t.time || '' : new Date().toTimeString().slice(0, 5);
   $('err').textContent = '';
-  $('del').hidden = !t;
   $('repeat').checked = !!t?.repeat;
   showCats(type, t?.category);
   $('dlg').showModal();
@@ -612,15 +599,6 @@ function openW(w) {
   $('wName').value = w?.name || ''; $('wStart').value = w ? (w.start / 100).toFixed(2) : ''; $('wErr').textContent = '';
   $('wDel').hidden = !w; $('wDlg').showModal();
 }
-function openD(d) {
-  editing = d;
-  $('dT').textContent = d ? 'Edit' : 'New';
-  $('dForm').elements.dir.value = d?.dir || 'in';
-  $('dName').value = d?.name || ''; $('dAmt').value = d ? (d.amount / 100).toFixed(2) : ''; $('dErr').textContent = '';
-  $('dDel').hidden = !d; $('dDlg').showModal();
-}
-const pick = (box, list, fn) => { $(box).onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) fn(db[list].find((x) => x.id === b.dataset.id)); }; };
-pick('debts', 'debts', openD);
 $('wallets').onclick = (e) => {
   const b = e.target.closest('[data-eye]');
   if (!b) return;
@@ -629,7 +607,6 @@ $('wallets').onclick = (e) => {
 };
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; render(); scrollTo(0, 0); } };
 $('addW').onclick = () => openW(null);
-$('addD').onclick = () => openD(null);
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
 $('scale').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { scale = +b.dataset.n; render(); } };
 $('wForm').onsubmit = (e) => {
@@ -649,18 +626,6 @@ const dropW = (w) => {
 $('wDel').onclick = () => {
   const why = dropW(editing);
   if (why) $('wErr').textContent = why; else $('wDlg').close();
-};
-$('dForm').onsubmit = (e) => {
-  e.preventDefault();
-  const name = $('dName').value.trim(), amount = parseAmount($('dAmt').value);
-  if (!name || !amount) { $('dErr').textContent = name ? 'Enter an amount above 0.' : 'Enter a name.'; return; }
-  if (commit({ debts: put(db.debts, { id: editing?.id || crypto.randomUUID(), name, amount, dir: e.target.elements.dir.value }) })) $('dDlg').close();
-  else $('dErr').textContent = FULL;
-};
-$('dDel').onclick = () => {
-  const d = editing;
-  if (commit({ debts: without(db.debts, d) })) toast('Settled', () => commit({ debts: put(db.debts, d) }));
-  $('dDlg').close();
 };
 $('types').onchange = (e) => showCats(e.target.value);
 $('form').oninput = () => { dirty = true; ready(); };
@@ -724,7 +689,6 @@ $('form').onsubmit = (e) => {
 const dropT = (gone) => {
   if (commit({ txs: without(db.txs, gone) })) toast('Entry deleted', () => commit({ txs: put(db.txs, gone) }));
 };
-$('del').onclick = () => { dropT(editing); $('dlg').close(); };
 
 // Holding a wallet or an entry opens its menu; a plain tap does nothing.
 function menu(el, items) {
