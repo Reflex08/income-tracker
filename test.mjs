@@ -43,3 +43,7 @@ assert.equal(merge(run, catchUp(rent, '2026-02-28')).length, 3);
 assert.deepEqual(sanitize(run), run);
 console.log('ok');
 assert.deepEqual(byCat([{ type: 'expense', category: 'Car', amount: 5 }, { type: 'expense', category: '', amount: 1 }], 'expense'), [['Car', 5], ['Other', 1]]);
+{
+  const main = { id: 'main', name: 'Main', start: 0 }, td = { id: 'main', name: 'TD', start: 5 }, t = { id: 'x' };
+  assert.deepEqual(restoreInto({ txs: [t], wallets: [main], debts: [] }, { txs: [], wallets: [td], debts: [] }).wallets, [td]);
+}
