@@ -410,14 +410,14 @@ h1{margin-top:10px}
 #pDlg.page header .round{opacity:0}
 #pDlg.page #pBig{margin:calc(55px + env(safe-area-inset-top)) 16px 10px}
 /* Update balance, measured off the original. */
-#bDlg{margin:150px auto auto;width:318px;max-width:calc(100% - 40px);border-radius:34px;background:rgba(44,44,46,.82);border:1px solid #48484a;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);overflow:hidden}
-#bDlg::backdrop{background:#0007}
-#bDlg form{padding:20px 14px 14px}
-#bDlg h2{margin:0 0 18px;text-align:center;font-size:17px;font-weight:600}
-#bDlg input{display:block;width:100%;box-sizing:border-box;height:48px;border:0;border-radius:24px;background:#ffffff14;padding:0 16px;font-size:17px;color:#fff;-webkit-appearance:none;appearance:none;outline:0}
-#bDlg .act{gap:8px;margin-top:20px}
-#bDlg .act button{min-height:48px;border-radius:24px;background:#ffffff1f;font-weight:500}
-#bDlg .act [type=submit]{background:#ffffff1f}
+:is(#bDlg,#tDlg){margin:150px auto auto;width:318px;max-width:calc(100% - 40px);border-radius:34px;background:rgba(44,44,46,.82);border:1px solid #48484a;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);overflow:hidden}
+#bDlg::backdrop,#tDlg::backdrop{background:#0007}
+:is(#bDlg,#tDlg) form{padding:20px 14px 14px}
+:is(#bDlg,#tDlg) h2{margin:0 0 18px;text-align:center;font-size:17px;font-weight:600}
+:is(#bDlg,#tDlg) input{display:block;width:100%;box-sizing:border-box;height:48px;border:0;border-radius:24px;background:#ffffff14;padding:0 16px;font-size:17px;color:#fff;-webkit-appearance:none;appearance:none;outline:0}
+:is(#bDlg,#tDlg) .act{gap:8px;margin-top:20px}
+:is(#bDlg,#tDlg) .act button{min-height:48px;border-radius:24px;background:#ffffff1f;font-weight:500}
+:is(#bDlg,#tDlg) .act [type=submit]{background:#ffffff1f}
 /* Edit Wallet is a full screen with the tab bar, as in the old app. */
 #wDlg.page{margin:0;width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:#000}
 #wDlg.page[open]{animation:in .4s var(--ease)}
@@ -440,6 +440,18 @@ h1{margin-top:10px}
 #months .add svg{width:16px;height:16px;fill:currentColor;stroke:none}
 #dlg .line[hidden]{display:none}
 .f select{display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:14px;background:var(--inner);padding:0 14px;font-size:17px;color:#fff;-webkit-appearance:none;appearance:none}
+#tText{font-size:16px;line-height:1.4;text-align:center;padding:0 8px}
+/* New entry, measured off the old app. */
+#dlg{border-radius:0}
+#form{padding-top:env(safe-area-inset-top)}
+#types span{padding:0 6px;font-size:16px}
+#save{padding:0 16px}
+#dlg h3{margin-top:28px;padding:0 20px}
+#dlg .line{font-weight:300;gap:9px;padding-left:11px}
+#dlg .line>svg.fa{width:23px;height:23px}
+#dlg .line:focus-within{background:none}
+#cur[hidden]+#amount{margin-left:auto}
+#cname.empty{color:var(--dim)}
 </style>
 </head>
 <body>
@@ -487,7 +499,7 @@ h1{margin-top:10px}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored on this phone (and on your own server if Muse is connected). Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 42</p>
+  <p class="note">Version 43</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -546,6 +558,11 @@ h1{margin-top:10px}
   <h2 id="bT">Update balance</h2>
   <input id="bValue" inputmode="decimal" autocomplete="off" autofocus aria-label="New balance" placeholder="New balance">
   <div class="act"><button type="submit">Update</button><button type="button" data-close>Cancel</button></div>
+</form></dialog>
+<dialog id="tDlg" aria-labelledby="tT"><form method="dialog">
+  <h2 id="tT">Tip</h2>
+  <p id="tText"></p>
+  <div class="act"><button autofocus>Got it</button></div>
 </form></dialog>
 <dialog id="wDlg" class="page" aria-labelledby="wT"><form id="wForm" novalidate tabindex="-1" autofocus>
   <div class="bar"><button type="button" class="glass round" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="submit" class="save" id="wSave">Save</button></div>
@@ -631,6 +648,28 @@ function monthly(debts, txs, wallets, now) {
     return { ...d, done };
   });
   return changed ? { debts: next, txs: [...txs, ...add.filter((t) => !txs.some((x) => x.id === t.id))] } : null;
+}
+// Spending tips from last month against the one before. Work, school and self-investment are never nagged about.
+const NEEDS = ['business', 'Salary Paid Out', 'Reselling', 'Investment In Myself', 'school'];
+function tips(txs, month, money) {
+  const last = shift(month, -1), name = new Date(`${last}-15T12:00`).toLocaleDateString('en-GB', { month: 'long' });
+  const by = (m) => {
+    const map = new Map();
+    for (const t of inPeriod(txs, m)) {
+      if (t.type !== 'expense' || NEEDS.includes(t.category)) continue;
+      const n = catName(t), x = map.get(n) || { v: 0, n: 0 };
+      x.v += t.amount; x.n++; map.set(n, x);
+    }
+    return map;
+  };
+  const now = by(last), before = by(shift(month, -2));
+  // Up by at least 20 dollars and a fifth, biggest jumps first.
+  const up = !before.size ? [] : [...now].map(([n, x]) => [n, x.v, x.v - (before.get(n)?.v || 0)])
+    .filter(([, v, more]) => more >= 2000 && more >= v / 5).sort((a, b) => b[2] - a[2]).slice(0, 2)
+    .map(([n, v, more]) => `${n}: ${money(v)} in ${name}, ${more === v ? 'nothing the month before' : `${money(more)} more than the month before`}. Time to ease up.`);
+  const often = [...now].filter(([, x]) => x.n >= 8).sort((a, b) => b[1].v - a[1].v).slice(0, 2)
+    .map(([n, x]) => `${n}: ${x.n} times in ${name}, ${money(x.v)}. Half as often would save about ${money(Math.round(x.v / 200) * 100)}.`);
+  return [...up, ...often];
 }
 function catchUp(txs, now) {
   const out = [];
@@ -901,6 +940,7 @@ function ready() {
   const type = $('form').elements.type.value, c = $('cats').value, price = $('amount').value;
   $('wname').textContent = $('wpick').selectedOptions[0]?.text || '';
   $('cname').innerHTML = c ? (FA[lookOf(type, c)[1]] ? fa(lookOf(type, c)[1]) : '') + esc($('cats').selectedOptions[0].text) : 'Select';
+  $('cname').classList.toggle('empty', !c);
   $('cur').hidden = !price;
   $('amount').style.width = `${price ? price.length + .3 : 4.5}ch`;
   const off = !parseAmount(price) || !c || (!!editing && !dirty);
@@ -930,7 +970,9 @@ function open(t) {
   showCats(type, t?.category);
   $('dlg').showModal();
   $('dlg').scrollTop = 0;
-  if (!t) $('amount').focus();
+  // The old app opens the keyboard with the screen. preventScroll stops iPhone shoving the sliding page.
+  if (!t) $('amount').focus({ preventScroll: true });
+
 }
 let typedWas = '';
 function wIcon() {
@@ -938,6 +980,7 @@ function wIcon() {
   $('wIcon').style.setProperty('--c', color);
   $('wIcon').innerHTML = fa(icon);
 }
+$('dlg').addEventListener('animationend', (e) => { if (e.target === $('dlg')) $('dlg').scrollTop = 0; });
 function openW(w) {
   editing = w;
   $('wT').textContent = w ? 'Edit Wallet' : 'New Wallet';
@@ -1351,6 +1394,18 @@ function bringIn(text) {
 
 addEventListener('storage', (e) => { if (e.key === KEY) { db = load(); render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+// One tip at most every seven days, on opening the app, and never on top of another screen.
+function maybeTip() {
+  const WEEK = 6048e5;
+  if (document.querySelector('dialog[open]') || Date.now() - Number(stored(KEY + '.tip')) < WEEK) return;
+  const list = tips(db.txs, today().slice(0, 7), money);
+  if (!list.length) return;
+  try { localStorage.setItem(KEY + '.tip', Date.now()); } catch { return; }
+  $('tText').textContent = list[Math.floor(Date.now() / WEEK) % list.length];
+  $('tDlg').showModal();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeTip(); });
+maybeTip();
 $('hint').hidden = navigator.standalone !== false;
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
