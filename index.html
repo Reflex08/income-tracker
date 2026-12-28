@@ -411,7 +411,7 @@ dialog{overscroll-behavior:contain}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 24</p>
+  <p class="note">Version 25</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -471,7 +471,7 @@ const CATS = {
 // Keys the app offered before, so entries made with them keep their names.
 const OLD = { salary: 'Job', freelance: 'Client work', gift: 'Gift', bills: 'Bills', shopping: 'Shopping', transport: 'Transport', health: 'Health' };
 // A category that is not built in (from an imported history) is stored as its own name.
-const catName = (t) => (Object.hasOwn(CATS[t.type], t.category) ? CATS[t.type][t.category] : OLD[t.category] || t.category || 'Other');
+const catName = (t) => (Object.hasOwn(CATS[t.type], t.category) ? CATS[t.type][t.category] : (Object.hasOwn(OLD, t.category) && OLD[t.category]) || t.category || 'Other');
 
 // "12.5", "$1,250.99", "7,5" -> cents; null when not a positive amount.
 function parseAmount(text) {
@@ -503,7 +503,7 @@ const net = (list) => sum(list, 'income') - sum(list, 'expense');
 const balance = (w, txs) => w.start + net(txs.filter((t) => t.wallet === w.id));
 const newestFirst = (list) => [...list].sort((a, b) => b.date.localeCompare(a.date) || String(b.time || '').localeCompare(String(a.time || '')) || b.created - a.created);
 function byCat(list, type) {
-  const m = {};
+  const m = Object.create(null);
   for (const t of list) if (t.type === type) m[catName(t)] = (m[catName(t)] || 0) + t.amount;
   return Object.entries(m).sort((a, b) => b[1] - a[1]);
 }
@@ -548,7 +548,7 @@ function toCSV(list, wallets) {
   // A leading = + - @ would run as a formula when the file is opened in a spreadsheet.
   const q = (v) => `"${v.replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""')}"`;
   return ['Date,Type,Category,Wallet,Note,Amount', ...newestFirst(list).reverse().map((t) =>
-    [t.date, t.type, catName(t), q(wallets.find((w) => w.id === t.wallet).name), q(t.note), ((t.type === 'income' ? 1 : -1) * t.amount / 100).toFixed(2)].join(','))].join('\r\n');
+    [t.date, t.type, /[",\r\n]|^[=+\-@\t]/.test(catName(t)) ? q(catName(t)) : catName(t), q(wallets.find((w) => w.id === t.wallet).name), q(t.note), ((t.type === 'income' ? 1 : -1) * t.amount / 100).toFixed(2)].join(','))].join('\r\n');
 }
 </script>
 <script>
@@ -560,7 +560,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const num = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
 const money = (c) => `${num.format(c / 100)} CA$`;
 const signed = (c) => (c < 0 ? '- ' : '+ ') + money(Math.abs(c));
-const day = (d, o) => new Date(d + 'T12:00').toLocaleDateString('en-GB', o).replace('Sept', 'Sep');
+const day = (d, o) => new Date(d + 'T12:00').toLocaleDateString('en-GB', o).replace(/\bSept\b/, 'Sep');
 function load() {
   let raw = null;
   try {
@@ -599,7 +599,7 @@ const fa = (n) => `<svg class="fa" viewBox="0 0 ${FA[n][0]} ${FA[n][1]}" aria-hi
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 // Each category: colour, then a 24x24 line icon.
 const LOOK = {"Work":["#3a86ff","briefcase"],"Windows Washing":["#3a86ff","hand-holding-dollar"],"Grass Cutting":["#00b403","hand-holding-dollar"],"Pressure Washing":["#3a86ff","hand-holding-dollar"],"sales":["#00b403","hand-holding-dollar"],"other-inc":["#545456","money-bill-1"],"Snow Cleaning":["#3a86ff","icicles"],"Construction":["#b31b3a","hotel"],"Gutter Cleaning":["#545456","filter"],"Soffit Cleaning":["#00b403","feather"],"reselling":["#00b403","hand-holding-dollar"],"Contracting":["#3a86ff","gem"],"food":["#3a86ff","utensils"],"Water":["#3a86ff","droplet"],"Cafe":["#3a86ff","store"],"Gift":["#3a86ff","gift"],"Party":["#3a86ff","champagne-glasses"],"Car":["#000000","car-side"],"business":["#3a86ff","chart-line"],"school":["#8438ec","address-book"],"Online Games":["#00b403","headset"],"Uber":["#000000","car-side"],"Gas":["#000000","car-side"],"Ttc":["#00b403","train-subway"],"Uber Eats":["#3c0a8c","🍔"],"Reselling":["#ff1f92","layer-group"],"Salary Paid Out":["#00b403","hand-holding-dollar"],"fun":["#ff1f92","medal"],"Investment In Myself":["#3a86ff","fire"],"other-exp":["#3a86ff","ban"],"gift":["#3a86ff","gift"],"Normal Expenses":["#00b403","masks-theater"]};
-const lookOf = (type, cat) => db.looks?.[cat] || LOOK[cat] || LOOK[type === 'income' ? 'other-inc' : 'other-exp'];
+const lookOf = (type, cat) => (db.looks && Object.hasOwn(db.looks, cat) && db.looks[cat]) || (Object.hasOwn(LOOK, cat) && LOOK[cat]) || LOOK[type === 'income' ? 'other-inc' : 'other-exp'];
 // shortcut: a wallet's icon is guessed from its name, add a picker if that guesses wrong
 const walletLook = (name) => (/cash/i.test(name) ? ['#00b403', 'money-bill'] : /invest/i.test(name) ? ['#3a86ff', 'hand-holding-dollar']
   : /credit|card|visa|mbna/i.test(name) ? ['#b31b3a', 'address-card'] : ['#00b403', 'dollar-sign']);
@@ -620,8 +620,11 @@ let hover = () => {}, dirty = false;
 const unhover = () => { $('cursor').hidden = $('tip').hidden = true; };
 function chart() {
   unhover();
+  if (fw && !db.wallets.some((w) => w.id === fw)) fw = '';
   $('fw').innerHTML = options('All wallets', db.wallets.map((w) => [w.id, w.name]), fw);
   const names = [...new Set(db.txs.map(catName))];
+  if (fc && !names.includes(fc)) fc = '';
+  if (fw && !db.wallets.some((w) => w.id === fw)) fw = '';
   $('fc').innerHTML = options('All categories', names.map((n) => [n, n]), fc);
   $('fwBtn').classList.toggle('on', !fw); $('fcBtn').classList.toggle('on', !!fc);
   [...$('cscale').children].forEach((b, i) => { b.setAttribute('aria-pressed', +b.dataset.n === cscale); if (+b.dataset.n === cscale) slide($('cscale'), i); });
@@ -699,6 +702,7 @@ function render() {
   $('tabs').innerHTML = TABS.map(([id, label, icon]) => `<button data-t="${id}"${id === tab ? ' aria-current="page"' : ''}>${fa(icon)}${label}</button>`).join('');
   slide($('tabs'), TABS.findIndex(([id]) => id === tab));
   [...$('scale').children].forEach((b, i) => { b.setAttribute('aria-pressed', +b.dataset.n === scale); if (+b.dataset.n === scale) slide($('scale'), i); });
+  if (scale !== drawn) limit = 30;
   drawn = scale;
   $('wTotal').textContent = signed(wallets.filter((w) => !w.hidden).reduce((n, w) => n + balance(w, txs), 0));
   $('wallets').innerHTML = wallets.map((w) => `<div class="wallet${w.hidden ? ' off' : ''}"><button data-id="${esc(w.id)}"><u style="--c:${walletLook(w.name)[0]}">${fa(walletLook(w.name)[1])}</u><span><b>${esc(w.name)}</b><small>${money(balance(w, txs))}</small></span></button><button class="eye" data-eye="${esc(w.id)}" aria-pressed="${!w.hidden}" aria-label="Count ${esc(w.name)} in total">${fa(w.hidden ? 'eye-slash' : EYE)}</button></div>`).join('');
@@ -706,7 +710,6 @@ function render() {
   const groups = new Map();
   const q = $('find').value.trim().toLowerCase(), off = new Set(wallets.filter((w) => w.hidden).map((w) => w.id));
   const seen = txs.filter((t) => !off.has(t.wallet) && (!q || `${catName(t)} ${t.note}`.toLowerCase().includes(q)));
-  if (scale !== drawn) limit = 30;
   for (const t of newestFirst(seen)) { const k = t.date.slice(0, scale); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
   $('list').innerHTML = [...groups].slice(0, limit).map(([k, l]) => {
     if (scale === 10) return section(day(k, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), signed(net(l)), l.map((t) => card(t.id, lookOf(t.type, t.category), catName(t), [t.note, t.time, t.repeat && 'Repeats monthly'], (t.type === 'income' ? '+ ' : '- ') + money(t.amount), t.type === 'expense')).join(''));
@@ -884,7 +887,7 @@ function menu(el, items) {
 function setBalance(w) {
   const now = balance(w, db.txs), text = prompt(`New balance for ${w.name}`, (now / 100).toFixed(2));
   if (text === null) return;
-  const n = parseStart(text);
+  const n = text.trim() ? parseStart(text) : null;
   if (n === null) return toast('Enter a balance like 250, 12.50 or -80.');
   if (!commit({ wallets: put(db.wallets, { ...w, start: w.start + n - now }) })) toast(FULL);
 }
@@ -1011,7 +1014,15 @@ function bringIn(text) {
   try { const d = JSON.parse(text); if (Array.isArray(d.txs)) old = clean(d); } catch {}
   if (!old) return toast('That is not a backup from this app.');
   const before = db;
-  if (commit(restoreInto(db, old))) toast(`${db.txs.length - before.txs.length} entries restored`, () => commit(before));
+  if (commit(restoreInto(db, old))) {
+    const added = (k) => new Set(db[k].map((x) => x.id).filter((id) => !before[k].some((x) => x.id === id)));
+    const txs = added('txs'), wallets = added('wallets'), debts = added('debts');
+    toast(`${txs.size} entries restored`, () => {
+      const kept = db.txs.filter((t) => !txs.has(t.id));
+      // A wallet that came with the backup stays if something entered since then is in it.
+      commit({ txs: kept, wallets: db.wallets.filter((w) => !wallets.has(w.id) || kept.some((t) => t.wallet === w.id)), debts: db.debts.filter((d) => !debts.has(d.id)) });
+    });
+  }
 };
 
 addEventListener('storage', (e) => { if (e.key === KEY) { db = load(); render(); } });

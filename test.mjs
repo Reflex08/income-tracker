@@ -47,3 +47,8 @@ assert.deepEqual(byCat([{ type: 'expense', category: 'Car', amount: 5 }, { type:
   const main = { id: 'main', name: 'Main', start: 0 }, td = { id: 'main', name: 'TD', start: 5 }, t = { id: 'x' };
   assert.deepEqual(restoreInto({ txs: [t], wallets: [main], debts: [] }, { txs: [], wallets: [td], debts: [] }).wallets, [td]);
 }
+// A category may be named anything, including an object's built-in names, commas or formulas.
+const odd = (category) => ({ id: category, type: 'expense', amount: 100, category, wallet: 'w', note: '', date: '2026-01-01', created: 1 });
+assert.deepEqual(byCat([odd('constructor'), odd('toString')], 'expense'), [['constructor', 100], ['toString', 100]]);
+assert.ok(toCSV([odd('=1,2')], [{ id: 'w', name: 'Cash' }]).includes(`,"'=1,2",`));
+console.log('ok, odd names');
