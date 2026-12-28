@@ -346,6 +346,9 @@ button.glass:active,#addW:active,.wallet:active,.save:active{scale:.92}
 #pDlg.page #pList .tx.new{min-height:48px;gap:17px;padding:0 14px 0 18px;font-size:16px}
 #pDlg.page #pList .new+.tx::before{display:none}
 #pDlg.page .find{height:47px;margin:auto 28px 16px;bottom:max(16px,calc(env(safe-area-inset-bottom) - 5px));background:rgba(48,48,50,.7)}
+/* The chart readout: solid, above the labels, and it glides between points instead of jumping. */
+#cursor{top:-4px;z-index:1;background:#48484a;left:0;transition:transform .22s cubic-bezier(.25,.8,.25,1);will-change:transform}
+#tip{bottom:calc(100% - 20px);z-index:2;left:0;transition:transform .22s cubic-bezier(.25,.8,.25,1);will-change:transform}
 /* Timings and directions read off a screen recording of the old app. */
 main{transition:transform .42s var(--ease)}
 body.pushed main{transform:translateX(-30%)}
@@ -404,7 +407,7 @@ body.pushed main{transform:translateX(-30%)}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 21</p>
+  <p class="note">Version 22</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -643,9 +646,9 @@ function chart() {
     const box = $('plot').getBoundingClientRect(), i = Math.max(0, Math.min(keys.length - 1, Math.round((x - box.left - L) / (R - L) * (keys.length - 1))));
     const k = keys[i], title = cscale === 4 ? k : day(cscale === 7 ? k + '-01' : k, cscale === 7 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' });
     $('cursor').hidden = $('tip').hidden = false;
-    $('cursor').style.left = `${X(i)}px`;
+    $('cursor').style.transform = `translateX(${X(i)}px)`;
     $('tip').innerHTML = `${title}<br><i></i>${money(data[i][0])}<i class="in"></i>${money(data[i][1])}`;
-    $('tip').style.left = `${Math.max(0, Math.min(box.width - $('tip').offsetWidth, X(i) - $('tip').offsetWidth / 2))}px`;
+    $('tip').style.transform = `translateX(${Math.max(0, Math.min(box.width - $('tip').offsetWidth, X(i) - $('tip').offsetWidth / 2))}px)`;
   };
   $('sums').innerHTML = [['expense', 'Spending', '#ff3126', 0], ['income', 'Earning', '#00b403', 1]].map(([type, name, c, n]) => {
     const values = data.map((d) => d[n]), total = values.reduce((x, v) => x + v, 0);
