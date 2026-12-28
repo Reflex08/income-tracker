@@ -99,7 +99,7 @@ legend{padding:0;margin-bottom:6px}
 .del{color:var(--red)}
 .group.cat .tx{min-height:75px}
 .group.cat .tx+.tx{border:0;position:relative}
-.group.cat .tx+.tx::before,.more::before{content:"";position:absolute;top:0;left:62px;right:0;height:1px;background:#38383a}
+.group.cat .tx+.tx::before,.more::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:#38383a}
 .more{display:block;width:100%;min-height:74px;position:relative}
 .icons{display:flex;justify-content:flex-end;gap:12px;height:48px}
 .round{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--blue)}
@@ -165,39 +165,32 @@ legend{padding:0;margin-bottom:6px}
 .line input::placeholder{color:var(--dim)}
 #err:not(:empty){margin:12px 16px}
 #del{display:block;width:100%;min-height:52px;margin-top:26px;background:var(--card);border-radius:26px}
-/* Sizes measured off the old app on a 440pt-wide iPhone. */
+/* Sizes read off a 393 x 852 iPhone screenshot. */
 svg.fa{fill:currentColor;stroke:none}
-main{padding-top:max(10px,calc(env(safe-area-inset-top) + 2px));padding-left:18px;padding-right:18px}
-.top{height:53px;gap:14px;font-size:16px}
-.seg{border-radius:27px}
-.top .seg button{border-radius:24px}
-#plus{width:50px;height:50px;margin-top:1px}
-h1{font-size:36px;margin:17px 0 6px;line-height:43px}
-.head{font-size:15px;line-height:20px;margin:24px 0 6px;padding:0 12px}
+main{padding-top:max(10px,calc(env(safe-area-inset-top) - 2px))}
+.top{height:47px;gap:12px}
+.seg{border-radius:24px}
+#plus{width:44px;height:44px}
+h1{font-size:34px;margin:11px 0 8px;line-height:41px}
+.head{font-size:13px;line-height:18px;margin:19px 0 6px;padding:0 12px}
 h1+.head{margin-top:0}
-.strip{height:100px;padding:15px;gap:16px;border-radius:26px}
-.strip>*,.wallet{height:70px}
-.wallet{width:180px}
-.wallet>button:first-child{gap:11px;padding:11px}
-.wallet u{width:48px;height:48px}
-.wallet b{font-size:16px}
-.wallet small{font-size:15px}
-.wallet u svg{width:34px;height:32px}
-.eye svg{width:16px;height:16px}
+.strip{height:90px;padding:14px;border-radius:24px}
+.wallet u svg{width:28px;height:30px}
+.eye svg{width:14px;height:14px}
 #addW i{width:25px;height:25px}
-.group:not(.cat) .tx{min-height:74px;padding:8px 12px 8px 15px;gap:16px;position:relative}
+.group:not(.cat) .tx{min-height:66px;padding:8px 10px 8px 14px;gap:14px;position:relative}
 .group:not(.cat) .tx+.tx{border:0}
-.group:not(.cat) .tx+.tx::before{content:"";position:absolute;top:0;left:63px;right:0;height:1px;background:#38383a}
-.tx u{width:32px;height:32px;border-radius:8px}
-.tx u svg{width:17px;height:17px}
-.tx span b{font-size:16px;line-height:21px}
-.tx small{font-size:13px;line-height:19px}
-.tx>b{font-size:16px}
+.group:not(.cat) .tx+.tx::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:#38383a}
+.tx u{width:28px;height:28px}
+.tx u svg{width:15px;height:15px}
+.tx span b{font-size:14px;line-height:18px}
+.tx small{font-size:11px;line-height:17px}
+.tx>b{font-size:14px}
 .group.cat .tx{min-height:50px}
-.tabs{width:min(528px,calc(100% - 40px));height:69px;border-radius:35px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 13px))}
+.tabs{width:min(528px,calc(100% - 42px));height:61px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 13px))}
 .tabs svg{width:34px;height:28px;margin:-3px 0}
 .tabs button{position:relative}
-.tabs button{font-size:11px;gap:7px;border-radius:32px}
+.tabs button{font-size:10px;gap:4px}
 .line>svg.fa{width:20px;height:18px}
 .line.go{width:100%;text-align:left}
 .val{margin-left:auto;display:flex;align-items:center;gap:8px}
@@ -273,7 +266,7 @@ input{-webkit-user-select:text;user-select:text}
 .searching .top,.searching h1{display:none}
 .searching #findX{display:grid}
 #p-settings .group{margin-bottom:24px}
-.set{display:flex;align-items:center;gap:14px;width:100%;min-height:51px;padding:0 14px;text-align:left;font-size:16px}
+.set{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 14px;text-align:left;font-size:15px}
 .set+.set{border-top:1px solid #38383a}
 .set u{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--c);text-decoration:none}
 .set u svg{width:16px;height:16px}
@@ -316,7 +309,7 @@ input{-webkit-user-select:text;user-select:text}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 14</p>
+  <p class="note">Version 15</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
