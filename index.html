@@ -411,6 +411,29 @@ h1{margin-top:10px}
 /* Still there to tap and for VoiceOver; swiping from the left edge goes back, as in the original. */
 #pDlg.page header .round{opacity:0}
 #pDlg.page #pBig{margin:calc(55px + env(safe-area-inset-top)) 16px 10px}
+/* Update balance, measured off the original. */
+#bDlg{margin:150px auto auto;width:318px;max-width:calc(100% - 40px);border-radius:34px;background:rgba(44,44,46,.82);border:1px solid #48484a;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);overflow:hidden}
+#bDlg::backdrop{background:#0007}
+#bDlg form{padding:20px 14px 14px}
+#bDlg h2{margin:0 0 18px;text-align:center;font-size:17px;font-weight:600}
+#bDlg input{display:block;width:100%;box-sizing:border-box;height:48px;border:0;border-radius:24px;background:#ffffff14;padding:0 16px;font-size:17px;color:#fff;-webkit-appearance:none;appearance:none;outline:0}
+#bDlg .act{gap:8px;margin-top:20px}
+#bDlg .act button{min-height:48px;border-radius:24px;background:#ffffff1f;font-weight:500}
+#bDlg .act [type=submit]{background:#ffffff1f}
+/* Edit Wallet is a full screen with the tab bar, as in the old app. */
+#wDlg.page{margin:0;width:100%;max-width:none;height:100%;max-height:none;border-radius:0;background:#000}
+#wDlg.page[open]{animation:in .4s var(--ease)}
+#wDlg.page.out{animation:away .35s var(--ease) forwards}
+#wForm{max-width:560px;margin:auto;padding:env(safe-area-inset-top) 16px 120px}
+#wForm h1{margin:8px 0 10px;font-size:36px}
+#wForm .group{margin-bottom:35px}
+#wForm .line{min-height:50px;font-size:16px;font-weight:300}
+#wForm .line input{font-size:16px;font-weight:300;min-width:0}
+#wForm .line>span:last-child,#wIcon{margin-left:auto}
+#wIcon{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;text-decoration:none;background:var(--c)}
+#wForm #wIcon svg{width:19px;height:19px}
+#wForm .line>svg{width:20px;height:20px;fill:currentColor;stroke:none}
+#wSave{min-width:70px}
 </style>
 </head>
 <body>
@@ -457,7 +480,7 @@ h1{margin-top:10px}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored on this phone (and on your own server if Muse is connected). Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 33</p>
+  <p class="note">Version 34</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -510,12 +533,21 @@ h1{margin-top:10px}
   <p id="xErr" class="err" role="alert"></p>
   <div class="act"><button type="button" data-close>Cancel</button><button type="button" id="xDel" class="del">Delete</button><button type="submit">Save</button></div>
 </form></dialog>
-<dialog id="wDlg" aria-labelledby="wT"><form id="wForm" novalidate>
-  <h2 id="wT"></h2>
-  <label class="f">Name<input id="wName" maxlength="40" autocomplete="off"></label>
-  <label class="f">Starting balance (use a minus sign for a card you owe on)<input id="wStart" autocomplete="off" placeholder="0.00"></label>
+<dialog id="bDlg" aria-labelledby="bT"><form id="bForm" novalidate>
+  <h2 id="bT">Update balance</h2>
+  <input id="bValue" inputmode="decimal" autocomplete="off" autofocus aria-label="New balance" placeholder="New balance">
+  <div class="act"><button type="submit">Update</button><button type="button" data-close>Cancel</button></div>
+</form></dialog>
+<dialog id="wDlg" class="page" aria-labelledby="wT"><form id="wForm" novalidate tabindex="-1" autofocus>
+  <div class="bar"><button type="button" class="glass round" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="submit" class="save" id="wSave">Save</button></div>
+  <h1 id="wT"></h1>
   <p id="wErr" class="err" role="alert"></p>
-  <div class="act"><button type="button" data-close>Cancel</button><button type="button" id="wDel" class="del">Delete</button><button type="submit">Save</button></div>
+  <div class="group">
+    <label class="line"><svg class="fa" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M16 2l6 6-2 2-6-6zM12.500 5.500l6 6L8 22H2v-6z"/></svg><span>Name</span><input id="wName" maxlength="40" autocomplete="off"></label>
+    <label class="line"><svg class="fa" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h10v3h-3v3h7l3 8v6H2v-6l3-8h5V5H5zM8 11v2h2v-2zm3 0v2h2v-2zm3 0v2h2v-2zM7 18v2h10v-2z"/></svg><span>Balance</span><input id="wStart" autocomplete="off" placeholder="0.0"></label>
+    <div class="line"><svg class="fa" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M14 3c4 0 8 1 8 2.500S18 8 14 8 6 7 6 5.500 10 3 14 3zM16 10c3 0 5-.6 6-1.400V11c0 1-2.500 2-6 2.300zM2 11c0-1.400 3-2.500 6-2.500s6 1.100 6 2.500-3 2.500-6 2.500-6-1.100-6-2.500zM2 14c1 1 3.500 1.600 6 1.600s5-.6 6-1.600v3c0 1.400-3 2.500-6 2.500S2 18.400 2 17zM16 15.300c3-.2 5-.9 6-1.800V15c0 1.200-2.500 2.200-6 2.500z"/></svg><span>Currency</span><span class="val">CAD</span></div>
+  </div>
+  <div class="group"><div class="line"><svg class="fa" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20 2c1.500 0 2.500 1.500 1.500 3l-7 9-4-4 8-7.500c.5-.4 1-.5 1.500-.5zM9 12c2.500 0 4 2 4 4 0 3-2.500 5-6 5-2 0-4-1-5-2.500 2 0 2.500-1.500 2.500-3C4.500 13.500 6.500 12 9 12z"/></svg><span>Icon</span><u id="wIcon"></u></div></div>
 </form></dialog>
 
 <script id="core">
@@ -851,19 +883,33 @@ function open(t) {
   $('dlg').scrollTop = 0;
   if (!t) $('amount').focus();
 }
+let typedWas = '';
+function wIcon() {
+  const [color, icon] = walletLook($('wName').value);
+  $('wIcon').style.setProperty('--c', color);
+  $('wIcon').innerHTML = fa(icon);
+}
 function openW(w) {
   editing = w;
-  $('wT').textContent = w ? 'Edit wallet' : 'New wallet';
-  $('wName').value = w?.name || ''; $('wStart').value = w ? (w.start / 100).toFixed(2) : ''; $('wErr').textContent = '';
-  $('wDel').hidden = !w; $('wDlg').showModal();
+  $('wT').textContent = w ? 'Edit Wallet' : 'New Wallet';
+  $('wName').value = w?.name || '';
+  $('wStart').value = typedWas = w ? (balance(w, db.txs) / 100).toFixed(2).replace(/0$/, '') : '';
+  $('wErr').textContent = '';
+  $('wSave').setAttribute('aria-disabled', 'true');
+  wIcon();
+  $('wDlg').append($('tabs'));
+  $('wDlg').showModal();
+  $('wDlg').scrollTop = 0;
 }
+$('wForm').oninput = () => { $('wSave').setAttribute('aria-disabled', 'false'); wIcon(); };
+$('wDlg').addEventListener('close', () => document.body.append($('tabs')));
 $('wallets').onclick = (e) => {
   const b = e.target.closest('[data-eye]');
   if (!b) return;
   const w = db.wallets.find((x) => x.id === b.dataset.eye);
   commit({ wallets: put(db.wallets, { ...w, hidden: !w.hidden }) });
 };
-$('tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; render(); scrollTo(0, 0); } };
+$('tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { $('wDlg').close(); tab = b.dataset.t; render(); scrollTo(0, 0); } };
 $('addW').onclick = () => openW(null);
 let debt = null;
 function openD(d) {
@@ -890,10 +936,14 @@ for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.c
 $('scale').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { scale = +b.dataset.n; render(); } };
 $('wForm').onsubmit = (e) => {
   e.preventDefault();
-  const name = $('wName').value.trim(), start = parseStart($('wStart').value);
+  const text = $('wStart').value.trim(), name = $('wName').value.trim();
+  const typed = parseStart(text);
   if (!name) { $('wErr').textContent = 'Give the wallet a name.'; return; }
-  if (start === null) { $('wErr').textContent = 'Enter a balance like 250, 12.50 or -80.'; return; }
-  if (commit({ wallets: put(db.wallets, { id: editing?.id || crypto.randomUUID(), name, start, ...(editing?.hidden && { hidden: true }) }) })) $('wDlg').close();
+  if (typed === null) { $('wErr').textContent = 'Enter a balance like 250, 12.50 or -80.'; return; }
+  // The box shows today's balance, so what gets stored is the start that produces it. Untouched, the start is left alone.
+  const w = editing && (db.wallets.find((x) => x.id === editing.id) || editing);
+  const start = !w ? typed : text === typedWas ? w.start : w.start + typed - balance(w, db.txs);
+  if (commit({ wallets: put(db.wallets, { id: w?.id || crypto.randomUUID(), name, start, ...(w?.hidden && { hidden: true }) }) })) $('wDlg').close();
   else $('wErr').textContent = FULL;
 };
 const dropW = (w) => {
@@ -901,10 +951,6 @@ const dropW = (w) => {
   if (db.txs.some((t) => t.wallet === w.id)) return 'This wallet still has entries. Move or delete them first.';
   if (!commit({ wallets: without(db.wallets, w) })) return FULL;
   toast('Wallet deleted', () => commit({ wallets: put(db.wallets, w) }));
-};
-$('wDel').onclick = () => {
-  const why = dropW(editing);
-  if (why) $('wErr').textContent = why; else $('wDlg').close();
 };
 $('types').onchange = (e) => showCats(e.target.value);
 $('form').oninput = () => { dirty = true; ready(); };
@@ -1001,13 +1047,24 @@ function menu(el, items) {
   box.style.top = `${Math.max(8, under + h < innerHeight - 8 ? under : r.top - h - 8)}px`;
   box.style.left = `${Math.max(8, Math.min(r.left, innerWidth - box.offsetWidth - 8))}px`;
 }
+// The number pad has no minus key, so for a wallet in debt the number typed is what is owed.
+let balancing = null;
 function setBalance(w) {
-  const now = balance(w, db.txs), text = prompt(`New balance for ${w.name}`, (now / 100).toFixed(2));
-  if (text === null) return;
-  const n = text.trim() ? parseStart(text) : null;
-  if (n === null) return toast('Enter a balance like 250, 12.50 or -80.');
-  if (!commit({ wallets: put(db.wallets, { ...w, start: w.start + n - now }) })) toast(FULL);
+  balancing = { w, owed: balance(w, db.txs) < 0 };
+  $('bValue').value = '';
+  $('bValue').placeholder = balancing.owed ? 'New amount owed' : 'New balance';
+  $('bDlg').showModal();
 }
+$('bForm').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('bValue').value.trim(), typed = text ? parseStart(text) : null;
+  if (typed === null) return toast('Enter a balance like 250, 12.50 or -80.');
+  const w = db.wallets.find((x) => x.id === balancing.w.id);
+  if (!w) return $('bDlg').close();
+  const n = balancing.owed ? 0 - Math.abs(typed) : typed;
+  if (commit({ wallets: put(db.wallets, { ...w, start: w.start + n - balance(w, db.txs) }) })) $('bDlg').close();
+  else toast(FULL);
+};
 function held(el) {
   if (el.closest('#wallets')) {
     const w = db.wallets.find((x) => x.id === el.dataset.id);
