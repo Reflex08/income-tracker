@@ -434,9 +434,10 @@ h1{margin-top:10px}
 #wSave{min-width:70px}
 #mDlg .wallet.lift b,#mDlg .wallet.lift small{max-width:none}
 #mDlg .wallet.lift>button:first-child{padding-right:40px}
-#months .month>span:last-child{flex:none;text-align:right}
-#months .made{color:#00b403}
-#months .paid{color:var(--red)}
+#months h2{font-size:22px;margin:28px 12px 0}
+#months .empty{padding:14px;margin:0}
+#addFixed{color:var(--blue);min-height:52px}
+#addFixed svg{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -484,7 +485,7 @@ h1{margin-top:10px}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored on this phone (and on your own server if Muse is connected). Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 38</p>
+  <p class="note">Version 39</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -534,6 +535,7 @@ h1{margin-top:10px}
   </div>
   <label class="f">Name<input id="xName" maxlength="60" autocomplete="off"></label>
   <label class="f">Amount<input id="xAmount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+  <label class="f" id="xDayRow">Day of the month (optional)<input id="xDay" inputmode="numeric" autocomplete="off" maxlength="2"></label>
   <p id="xErr" class="err" role="alert"></p>
   <div class="act"><button type="button" data-close>Cancel</button><button type="button" id="xDel" class="del">Delete</button><button type="submit">Save</button></div>
 </form></dialog>
@@ -626,7 +628,7 @@ const items = (x) => (Array.isArray(x) ? x : []).filter((i) => i && i.id && i.na
 function clean(d) {
   const wallets = items(d?.wallets).filter((w) => Number.isInteger(w.start)).map((w) => ({ id: String(w.id), name: String(w.name).slice(0, 40), start: w.start, ...(w.hidden === true && { hidden: true }) }));
   if (!wallets.length) wallets.push({ id: 'main', name: 'Main', start: 0 });
-  const debts = items(d?.debts).filter((x) => Number.isInteger(x.amount) && x.amount > 0 && ['in', 'out'].includes(x.dir)).map((x) => ({ id: String(x.id), name: String(x.name).slice(0, 60), amount: x.amount, dir: x.dir }));
+  const debts = items(d?.debts).filter((x) => Number.isInteger(x.amount) && x.amount > 0 && ['in', 'out', 'pay', 'make'].includes(x.dir)).map((x) => ({ id: String(x.id), name: String(x.name).slice(0, 60), amount: x.amount, dir: x.dir, ...(Number.isInteger(x.day) && x.day >= 1 && x.day <= 31 && { day: x.day }) }));
   const txs = sanitize(d?.txs).map((t) => (wallets.some((w) => w.id === t.wallet) ? t : { ...t, wallet: wallets[0].id }));
   const looks = Object.fromEntries(Object.entries(d?.looks || {}).filter(([, l]) => Array.isArray(l) && /^#[0-9a-f]{6}$/i.test(l[0]) && typeof l[1] === 'string' && l[1].length <= 30));
   return { txs, wallets, debts, ...(Object.keys(looks).length && { looks }) };
@@ -785,12 +787,15 @@ function chart() {
     $('tip').innerHTML = `${title}<br><i></i>${money(data[i][0])}<i class="in"></i>${money(data[i][1])}`;
     $('tip').style.transform = `translateX(${Math.max(0, Math.min(box.width - $('tip').offsetWidth, X(i) - $('tip').offsetWidth / 2))}px)`;
   };
-  // Every month with entries, newest first, under the same wallet and category filters as the graph.
-  const months = [...new Set(txs.map((t) => t.date.slice(0, 7)))].sort().reverse();
-  $('months').innerHTML = months.length ? `<div class="head"><span>Monthly</span><span>Made / Paid</span></div><div class="group">${months.map((m) => {
-    const l = inPeriod(txs, m), made = sum(l, 'income'), paid = sum(l, 'expense');
-    return `<div class="tx month"><span><b>${day(m + '-01', { month: 'long', year: 'numeric' })}</b><small>${m === today().slice(0, 7) ? 'So far' : 'Left'} ${signed(made - paid)}</small></span><span><b class="made">+ ${money(made)}</b><b class="paid">- ${money(paid)}</b></span></div>`;
-  }).join('')}</div>` : '';
+  // A list the user fills in by hand. It is stored with the debts (dir pay/make) and never touches a wallet.
+  const part = (title, dir) => {
+    const l = db.debts.filter((d) => d.dir === dir);
+    return section(title, money(l.reduce((n, d) => n + d.amount, 0)), l.map((d) => card(d.id, [dir === 'make' ? '#00b403' : '#ff3126', 'money-bill'], d.name, [d.day && `On day ${d.day}`], money(d.amount), dir === 'pay')).join('') || '<p class="empty">Nothing yet.</p>');
+  };
+  const total = (dir) => db.debts.reduce((n, d) => (d.dir === dir ? n + d.amount : n), 0);
+  $('months').innerHTML = `<h2>Every month</h2>${part('I pay', 'pay')}${part('I make', 'make')}`
+    + `<div class="head"><span>Left each month</span><span>${signed(total('make') - total('pay'))}</span></div>`
+    + `<div class="group"><button type="button" class="tx new" id="addFixed">${fa('plus')}<span>Add monthly</span></button></div>`;
   $('sums').innerHTML = [['expense', 'Spending', '#ff3126', 0], ['income', 'Earning', '#00b403', 1]].map(([type, name, c, n]) => {
     const values = data.map((d) => d[n]), total = values.reduce((x, v) => x + v, 0);
     const stats = [['Average', Math.round(total / values.length)], ['Summary', total], ['Maximum', Math.max(...values)]];
@@ -852,7 +857,7 @@ function render() {
   }).join('') || `<p class="empty">${q ? 'Nothing found.' : 'No transactions yet. Tap + to add one.'}</p>`;
 
   groupCount = groups.size;
-  $('noDebts').hidden = db.debts.length > 0;
+  $('noDebts').hidden = db.debts.some((d) => d.dir === 'in' || d.dir === 'out');
   $('debtList').innerHTML = [['out', 'I owe'], ['in', 'Owed to me']].map(([dir, title]) => {
     const l = db.debts.filter((d) => d.dir === dir);
     return l.length ? section(title, money(l.reduce((n, d) => n + d.amount, 0)), l.map((d) => card(d.id, [dir === 'in' ? '#00b403' : '#ff3126', 'hand-holding-dollar'], d.name, [], money(d.amount), dir === 'out')).join('')) : '';
@@ -921,16 +926,28 @@ $('wallets').onclick = (e) => {
 };
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { $('wDlg').close(); tab = b.dataset.t; render(); scrollTo(0, 0); } };
 $('addW').onclick = () => openW(null);
+$('months').onclick = (e) => {
+  const b = e.target.closest('[data-id]');
+  if (b) openD(db.debts.find((d) => d.id === b.dataset.id), true);
+  else if (e.target.closest('#addFixed')) openD(null, true);
+};
 let debt = null;
-function openD(d) {
+function openD(d, monthly) {
   debt = d;
-  $('xT').textContent = d ? 'Edit debt' : 'New debt';
-  $('xForm').elements.dir.value = d?.dir || 'out';
+  $('xT').textContent = `${d ? 'Edit' : 'New'} ${monthly ? 'monthly' : 'debt'}`;
+  // The same form serves debts and monthly items; only the two choices and the day box differ.
+  document.querySelectorAll('#xForm [name=dir]').forEach((r, i) => {
+    r.value = (monthly ? ['pay', 'make'] : ['out', 'in'])[i];
+    r.nextElementSibling.textContent = (monthly ? ['I pay', 'I make'] : ['I owe', 'Owed to me'])[i];
+  });
+  $('xDayRow').hidden = !monthly;
+  $('xDay').value = d?.day || '';
+  $('xForm').elements.dir.value = d?.dir || (monthly ? 'pay' : 'out');
   $('xName').value = d?.name || ''; $('xAmount').value = d ? (d.amount / 100).toFixed(2) : ''; $('xErr').textContent = '';
   $('xDel').hidden = !d; $('xDlg').showModal();
 }
 const dropD = (gone) => {
-  if (commit({ debts: without(db.debts, gone) })) toast('Debt deleted', () => commit({ debts: put(db.debts, gone) }));
+  if (commit({ debts: without(db.debts, gone) })) toast('Deleted', () => commit({ debts: put(db.debts, gone) }));
 };
 $('addD').onclick = () => openD(null);
 $('xDel').onclick = () => { $('xDlg').close(); dropD(debt); };
@@ -939,7 +956,9 @@ $('xForm').onsubmit = (e) => {
   const name = $('xName').value.trim(), amount = parseAmount($('xAmount').value);
   if (!name) { $('xErr').textContent = 'Enter a name.'; $('xName').focus(); return; }
   if (!amount) { $('xErr').textContent = 'Enter an amount above 0, like 250 or 12,50.'; $('xAmount').focus(); return; }
-  if (commit({ debts: put(db.debts, { id: debt?.id || crypto.randomUUID(), name, amount, dir: e.target.elements.dir.value }) })) $('xDlg').close();
+  const day = Number($('xDay').value.trim());
+  if (!Number.isInteger(day) || day < 0 || day > 31) { $('xErr').textContent = 'The day is a number from 1 to 31, or empty.'; $('xDay').focus(); return; }
+  if (commit({ debts: put(db.debts, { id: debt?.id || crypto.randomUUID(), name, amount, dir: e.target.elements.dir.value, ...(day && { day }) }) })) $('xDlg').close();
   else $('xErr').textContent = FULL;
 };
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
