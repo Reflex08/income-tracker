@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Income tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Income">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:dark;--card:#1c1c1e;--inner:#2c2c2e;--grey:#8e8e93;--dim:#6c6c70;--blue:#0a91ff;--red:#ff3126;--green:#30d158}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#000;color:#fff;font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:560px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
+.glass{background:rgba(32,32,34,.82);border:1px solid #38383a;box-shadow:inset 0 1px 0 #ffffff14;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.top{display:flex;gap:12px;height:48px}
+.seg{flex:1;display:flex;border-radius:24px;padding:3px}
+.seg button{flex:1;border-radius:21px}
+.seg [aria-pressed=true]{background:#000;font-weight:600}
+#plus{width:44px;height:44px;margin-top:2px;border-radius:50%;display:grid;place-items:center}
+#plus svg{width:22px;height:22px}
+h1{font-size:34px;font-weight:700;margin:20px 0 14px;letter-spacing:.3px}
+.head{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:15px;padding:0 12px;margin:24px 0 8px}
+h1+.head{margin-top:0}
+.strip{display:flex;gap:14px;overflow-x:auto;background:var(--card);border-radius:26px;padding:14px;scrollbar-width:none}
+.strip>*{flex:none;background:var(--inner);border-radius:14px;height:62px}
+.strip::-webkit-scrollbar{display:none}
+#addW{width:62px;display:grid;place-items:center}
+#addW i{width:25px;height:25px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:var(--inner)}
+#addW svg{width:17px;height:17px;stroke-width:3.5}
+#wallets{display:contents}
+.wallet{display:flex;width:168px;height:62px;background:var(--inner);border-radius:14px;flex:none;position:relative}
+.wallet>button:first-child{display:flex;align-items:center;gap:11px;flex:1;padding:10px;text-align:left;overflow:hidden}
+.wallet u,.tx u{flex:none;display:grid;place-items:center;text-decoration:none;background:var(--c)}
+.wallet u{width:42px;height:42px;border-radius:11px}
+.wallet u svg{width:30px;height:30px}
+.wallet b,.wallet small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92px}
+.wallet b{font-size:15px}
+.wallet small{color:var(--grey);font-size:14px}
+.eye{position:absolute;right:4px;top:4px;width:30px;height:28px;color:var(--grey)}
+.eye svg{width:17px;height:17px}
+.off small{text-decoration:line-through}
+.group{background:var(--card);border-radius:26px;overflow:hidden}
+.tx{display:flex;align-items:center;gap:14px;width:100%;padding:9px 12px 9px 14px;min-height:66px;text-align:left}
+.tx+.tx{border-top:1px solid #38383a}
+.tx u{width:28px;height:28px;border-radius:7px}
+.tx u svg{width:19px;height:19px}
+.tx>span{flex:1}
+.tx span b{display:block;font-weight:500;overflow-wrap:anywhere}
+.tx small{display:block;color:var(--grey);font-size:13px;overflow-wrap:anywhere}
+.tx>b{white-space:nowrap;font-weight:600;color:var(--green)}
+.tx>b.out{color:var(--red)}
+.empty{color:var(--grey);text-align:center;padding:22px 16px}
+.action{display:block;width:100%;min-height:52px;padding:0 18px;text-align:left;color:var(--blue)}
+.action+.action{border-top:1px solid #38383a}
+.note{color:var(--dim);font-size:13px;padding:10px 12px}
+#bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:16px 12px 10px}
+#bars div div{display:flex;gap:3px;align-items:flex-end;justify-content:center;height:130px}
+#bars i{width:9px;border-radius:4px;background:var(--green);min-height:2px}
+#bars i+i{background:var(--red)}
+#bars span{display:block;text-align:center;color:var(--grey);font-size:12px;margin-top:6px}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 42px));height:62px;border-radius:31px;display:flex;padding:3px}
+.tabs button{flex:1;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:600;gap:2px}
+.tabs svg{width:28px;height:28px}
+.tabs [aria-current=page]{background:#000;color:var(--blue)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 40px));display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--inner);border-radius:16px;padding:4px 18px;min-height:50px}
+#toast button{min-height:44px;color:var(--blue);font-weight:600}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92%;background:var(--card);color:#fff;border-radius:28px 28px 0 0;overflow-y:auto}
+dialog::backdrop{background:#000a}
+form{padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+h2{font-size:20px;margin:0 4px 14px}
+fieldset{border:0;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}
+legend,.f{font-size:14px;color:var(--grey)}
+legend{padding:0;margin-bottom:6px}
+.f{display:block;margin-bottom:14px}
+.f input{display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:14px;background:var(--inner);padding:0 14px;font-size:17px;color:#fff;-webkit-appearance:none;appearance:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.chip span{display:grid;place-items:center;min-height:44px;padding:0 15px;border-radius:22px;background:var(--inner)}
+.chip input:checked+span{background:var(--blue);font-weight:600}
+.chip input:focus-visible+span{outline:2px solid #fff}
+.two .chip{flex:1}
+.err{color:var(--red);font-size:15px}
+.err:not(:empty){margin:-6px 0 12px}
+.act{display:flex;gap:10px}
+.act button{flex:1;min-height:50px;border-radius:25px;background:var(--inner)}
+.act [type=submit]{background:var(--blue);font-weight:600}
+.del{color:var(--red)}
+.group.cat .tx{min-height:75px}
+.group.cat .tx+.tx{border:0;position:relative}
+.group.cat .tx+.tx::before,.more::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:#38383a}
+.more{display:block;width:100%;min-height:74px;position:relative}
+.icons{display:flex;justify-content:flex-end;gap:12px;height:48px}
+.round{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--blue)}
+.round.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.round svg{width:22px;height:22px;fill:currentColor}
+.round select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
+.chart{background:var(--card);border-radius:14px;padding:20px}
+.chart .seg{background:#333336;border-radius:18px;height:36px;padding:2px}
+.chart .seg button{border-radius:16px;font-size:14px}
+.chart .seg [aria-pressed=true]{background:#69696f}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.nav button{width:44px;height:44px;display:grid;place-items:center}
+.nav button svg{width:22px;height:22px;background:var(--blue);color:#000;border-radius:50%;padding:4px;stroke-width:3.5}
+#plot{display:block;width:100%;height:185px}
+.plotbox{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cursor{position:absolute;top:0;bottom:-8px;width:3px;margin-left:-1.5px;background:#ffffff2e;pointer-events:none}
+#tip{position:absolute;bottom:calc(100% - 4px);width:max-content;max-width:100%;background:var(--inner);border-radius:6px;padding:8px 12px;text-align:center;font-size:14px;pointer-events:none}
+#tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#ff3126}
+#tip i.in{background:#00b403;margin-left:12px}
+.stats{display:flex;justify-content:space-between;gap:8px;padding:6px 14px 14px;text-align:center}
+.stats b{display:block;font-size:15px;overflow-wrap:anywhere}
+.stats span{font-size:13px;color:var(--grey)}
+#plot text{fill:#fff;stroke:none;font-size:10px}
+.sum{margin-top:35px}
+.sum summary{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 16px;list-style:none;cursor:pointer}
+.sum summary::-webkit-details-marker{display:none}
+.sum summary i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.sum summary span{flex:1}
+.sum summary svg{width:16px;height:16px;transition:transform .2s}
+.sum [open] summary svg{transform:rotate(180deg)}
+.sum details+details{border-top:1px solid #38383a}
+#dlg{margin:0;width:100%;max-width:none;height:100%;max-height:none;background:#000}
+#form{max-width:560px;margin:auto;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:40vh}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:48px}
+.bar .seg{flex:none;height:48px}
+.bar .seg label{position:relative;display:grid}
+.bar .seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.bar .seg span{display:grid;place-items:center;padding:0 14px;border-radius:21px}
+.bar .seg input:checked+span{background:#000}
+.bar .seg input:focus-visible+span{outline:2px solid var(--blue)}
+.bar .round{color:#fff}
+.bar .round svg{fill:none}
+.save{height:44px;padding:0 18px;border-radius:22px;font-weight:600;background:var(--blue)}
+.save[aria-disabled=true]{background:var(--inner);color:var(--dim)}
+#dlg h1{margin:20px 0 26px}
+#dlg h3{font-size:17px;color:var(--grey);margin:26px 0 10px;padding:0 16px}
+.line{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px 0 14px;position:relative}
+.line+.line::before{content:"";position:absolute;top:0;left:20px;right:20px;height:1px;background:#38383a}
+.line>svg{width:22px;height:22px;color:#636366;flex:none}
+.line b{font-weight:400;color:var(--red)}
+.line input,.line select{flex:1;background:none;border:0;color:#fff;text-align:right;direction:ltr;padding:12px 0;min-height:44px;font-size:17px;-webkit-appearance:none;appearance:none}
+.line select{text-align-last:right}
+.line option{background:var(--card)}
+.line>svg:not(.fa){width:20px;height:20px}
+#repeat{flex:none;margin-left:auto;width:51px;height:31px;min-height:31px;padding:0;border-radius:16px;background:#39393d;position:relative;cursor:pointer}
+#repeat::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:left .2s}
+#repeat:checked{background:var(--green)}
+#repeat:checked::after{left:22px}
+#repeat:focus-visible{outline:2px solid var(--blue)}
+.line input:focus-visible,.line select:focus-visible{outline:0}
+.line:focus-within{background:#ffffff0d}
+.line:has(select)::after{content:"";width:8px;height:8px;border:solid #636366;border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:2px}
+.line input::placeholder{color:var(--dim)}
+#err:not(:empty){margin:12px 16px}
+#del{display:block;width:100%;min-height:52px;margin-top:26px;background:var(--card);border-radius:26px}
+/* Sizes read off a 393 x 852 iPhone screenshot. */
+svg.fa{fill:currentColor;stroke:none}
+main{padding-top:max(10px,calc(env(safe-area-inset-top) - 2px))}
+.top{height:47px;gap:12px}
+.seg{border-radius:24px}
+#plus{width:44px;height:44px}
+h1{font-size:34px;margin:11px 0 8px;line-height:41px}
+.head{font-size:13px;line-height:18px;margin:19px 0 6px;padding:0 12px}
+h1+.head{margin-top:0}
+.strip{height:90px;padding:14px;border-radius:24px}
+.wallet u svg{width:28px;height:30px}
+.eye svg{width:14px;height:14px}
+#addW i{width:25px;height:25px}
+.group:not(.cat) .tx{min-height:66px;padding:8px 10px 8px 14px;gap:14px}
+.tx u{width:28px;height:28px}
+.tx u svg{width:15px;height:15px}
+.tx span b{font-size:14px;line-height:18px}
+.tx small{font-size:11px;line-height:17px}
+.tx>b{font-size:14px}
+.group.cat .tx{min-height:50px}
+.tabs{width:min(528px,calc(100% - 42px));height:61px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 13px))}
+.tabs svg{width:34px;height:28px;margin:-3px 0}
+.tabs button{position:relative}
+.tabs [data-t=debts]::after{content:"$";position:absolute;top:19px;font-size:13px;font-weight:800;color:#000}
+.tabs button{font-size:10px;gap:4px}
+.line>svg.fa{width:20px;height:18px}
+</style>
+</head>
+<body>
+<main>
+<section id="p-tx">
+  <div class="top">
+    <div class="seg glass" id="scale" role="group" aria-label="Group by"><button data-n="10">Days</button><button data-n="7">Months</button><button data-n="4">Years</button></div>
+    <button class="glass" id="plus" aria-label="Add transaction"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button>
+  </div>
+  <h1>Transactions</h1>
+  <div class="head"><span>Wallets</span><span id="wTotal"></span></div>
+  <div class="strip"><button id="addW" aria-label="Add wallet"><i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i></button><div id="wallets"></div></div>
+  <div id="list"></div>
+</section>
+<section id="p-debts" hidden>
+  <h1>Debts</h1>
+  <div id="debts"></div>
+  <div class="head"></div><div class="group"><button class="action" id="addD">Add debt</button></div>
+</section>
+<section id="p-charts" hidden>
+  <div class="icons">
+    <label class="glass round" id="fwBtn"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-224c0-35.3-28.7-64-64-64L80 128c-8.8 0-16-7.2-16-16s7.2-16 16-16l368 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L64 32zM416 272a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg><select id="fw" aria-label="Wallet"></select></label>
+    <label class="glass round" id="fcBtn"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M3.9 54.9C10.5 40.9 24.5 32 40 32l432 0c15.5 0 29.5 8.9 36.1 22.9s4.6 30.5-5.2 42.5L320 320.9 320 448c0 12.1-6.8 23.2-17.7 28.6s-23.8 4.3-33.5-3l-64-48c-8.1-6-12.8-15.5-12.8-25.6l0-79.1L9 97.3C-.7 85.4-2.8 68.8 3.9 54.9z"/></svg><select id="fc" aria-label="Category"></select></label>
+  </div>
+  <h1>Charts</h1>
+  <div class="chart">
+    <div class="seg" id="cscale" role="group" aria-label="Chart by"><button data-n="10">Days</button><button data-n="7">Months</button><button data-n="4">Years</button></div>
+    <div class="nav"><button id="cprev" aria-label="Earlier"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="ctitle"></span><button id="cnext" aria-label="Later"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="plotbox" id="plotbox"><svg id="plot" role="img"></svg><div id="cursor" hidden></div><div id="tip" hidden></div></div>
+  </div>
+  <div class="group sum" id="sums"></div>
+</section>
+<section id="p-settings" hidden>
+  <h1>Settings</h1>
+  <div class="group"><button class="action" id="backup">Back up</button><button class="action" id="restore">Restore from backup</button><button class="action" id="csv">Export spreadsheet (CSV)</button></div>
+  <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
+  <p class="note">Your entries are stored only on this phone. Back up to Files now and then: deleting the app deletes them.</p>
+  <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
+</section>
+</main>
+<nav class="tabs glass" id="tabs"></nav>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<dialog id="dlg" aria-labelledby="dlgT"><form id="form" novalidate>
+  <div class="bar">
+    <button type="button" class="glass round" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="seg glass" id="types"><label><input type="radio" name="type" value="expense"><span>Spending</span></label><label><input type="radio" name="type" value="income"><span>Earning</span></label></div>
+    <button type="submit" class="save" id="save">Save</button>
+  </div>
+  <h1 id="dlgT"></h1>
+  <p id="err" class="err" role="alert"></p>
+  <h3>Price</h3>
+  <div class="group">
+    <label class="line"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M345 39.1L472.8 168.4c52.4 53 52.4 138.2 0 191.2L360.8 472.9c-9.3 9.4-24.5 9.5-33.9 .2s-9.5-24.5-.2-33.9L438.6 325.9c33.9-34.3 33.9-89.4 0-123.7L310.9 72.9c-9.3-9.4-9.2-24.6 .2-33.9s24.6-9.2 33.9 .2zM0 229.5L0 80C0 53.5 21.5 32 48 32l149.5 0c17 0 33.3 6.7 45.3 18.7l168 168c25 25 25 65.5 0 90.5L277.3 442.7c-25 25-65.5 25-90.5 0l-168-168C6.7 262.7 0 246.5 0 229.5zM144 144a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg><span>Price <b>*</b></span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="Type"></label>
+    <label class="line"><svg class="fa" viewBox="0 0 576 512" aria-hidden="true"><path d="M264.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 149.8C37.4 145.8 32 137.3 32 128s5.4-17.9 13.9-21.8L264.5 5.2zM476.9 209.6l53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 277.8C37.4 273.8 32 265.3 32 256s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0l152-70.2zm-152 198.2l152-70.2 53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 405.8C37.4 401.8 32 393.3 32 384s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0z"/></svg><span>Quantity</span><input id="qty" inputmode="numeric" autocomplete="off"></label>
+  </div>
+  <h3>Description</h3>
+  <div class="group">
+    <label class="line"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-224c0-35.3-28.7-64-64-64L80 128c-8.8 0-16-7.2-16-16s7.2-16 16-16l368 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L64 32zM416 272a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg><span>Wallet</span><select id="wpick" name="wallet"></select></label>
+    <label class="line"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M448 96l0 128-160 0 0-128 160 0zm0 192l0 128-160 0 0-128 160 0zM224 224L64 224 64 96l160 0 0 128zM64 288l160 0 0 128L64 416l0-128zM64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32z"/></svg><span>Category <b>*</b></span><select id="cats" name="category"></select></label>
+    <label class="line"><svg class="fa" viewBox="0 0 384 512" aria-hidden="true"><path d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM112 256l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg><span>Note</span><input id="note" maxlength="120" autocomplete="off" placeholder="Type"></label>
+  </div>
+  <h3>Date</h3>
+  <div class="group">
+    <label class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Date</span><input id="date" type="date"></label>
+    <label class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 .01 0zM12 8v4l3 2"/></svg><span>Time</span><input id="time" type="time"></label>
+    <label class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>Repeat monthly</span><input id="repeat" type="checkbox" role="switch"></label>
+  </div>
+  <button type="button" id="del" class="del">Delete</button>
+</form></dialog>
+
+<dialog id="wDlg" aria-labelledby="wT"><form id="wForm" novalidate>
+  <h2 id="wT"></h2>
+  <label class="f">Name<input id="wName" maxlength="40" autocomplete="off"></label>
+  <label class="f">Starting balance (use a minus sign for a card you owe on)<input id="wStart" autocomplete="off" placeholder="0.00"></label>
+  <p id="wErr" class="err" role="alert"></p>
+  <div class="act"><button type="button" data-close>Cancel</button><button type="button" id="wDel" class="del">Delete</button><button type="submit">Save</button></div>
+</form></dialog>
+
+<dialog id="dDlg" aria-labelledby="dT"><form id="dForm" novalidate>
+  <h2 id="dT"></h2>
+  <fieldset class="two"><legend>Who owes</legend>
+    <label class="chip"><input type="radio" name="dir" value="in"><span>They owe me</span></label>
+    <label class="chip"><input type="radio" name="dir" value="out"><span>I owe them</span></label>
+  </fieldset>
+  <label class="f">Name<input id="dName" maxlength="60" autocomplete="off"></label>
+  <label class="f">Amount<input id="dAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+  <p id="dErr" class="err" role="alert"></p>
+  <div class="act"><button type="button" data-close>Cancel</button><button type="button" id="dDel">Settled</button><button type="submit">Save</button></div>
+</form></dialog>
+
+<script id="core">
+// Money logic. Amounts are whole cents. test.mjs runs this block on its own.
+const CATS = {
+  income: { salary: 'Job', reselling: 'Reselling', freelance: 'Client work', sales: 'Sales', gift: 'Gift', 'other-inc': 'Other' },
+  expense: { business: 'Business Expense', food: 'Food', bills: 'Bills', shopping: 'Shopping', transport: 'Transport', school: 'School', fun: 'Something Fun', health: 'Health', 'other-exp': 'Other' },
+};
+const catName = (t) => CATS[t.type][t.category] || 'Other';
+
+// "12.5", "$1,250.99", "7,5" -> cents; null when not a positive amount.
+function parseAmount(text) {
+  let s = String(text).replace(/[\s$]/g, '');
+  if (/^\d+,\d{1,2}$/.test(s)) s = s.replace(',', '.');
+  s = s.replace(/,/g, '');
+  if (!/^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(s)) return null;
+  const cents = Math.round(parseFloat(s) * 100);
+  return cents > 0 && cents < 1e12 ? cents : null;
+}
+// Starting balance: blank is zero, minus is allowed.
+function parseStart(text) {
+  const s = String(text).trim(), neg = /^[-−]/.test(s);
+  if (/^[-−]?[0.]*$/.test(s)) return 0;
+  const n = parseAmount(s.replace(/^[-−]/, ''));
+  return n && (neg ? -n : n);
+}
+const sum = (list, type) => list.reduce((n, t) => (t.type === type ? n + t.amount : n), 0);
+const inPeriod = (list, prefix) => list.filter((t) => t.date.startsWith(prefix));
+// A period is a date prefix: 2026-12-27, 2026-12 or 2026.
+const shift = (p, n) => {
+  if (p.length === 10) return new Date(Date.parse(p) + n * 864e5).toISOString().slice(0, 10);
+  if (p.length === 4) return String(+p + n);
+  const [y, m] = p.split('-').map(Number), k = y * 12 + m - 1 + n;
+  return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`;
+};
+const rescale = (p, len, now) => (now.startsWith(p) ? now : p + '-01-01').slice(0, len);
+const net = (list) => sum(list, 'income') - sum(list, 'expense');
+const balance = (w, txs) => w.start + net(txs.filter((t) => t.wallet === w.id));
+const newestFirst = (list) => [...list].sort((a, b) => b.date.localeCompare(a.date) || String(b.time || '').localeCompare(String(a.time || '')) || b.created - a.created);
+function byCat(list, type) {
+  const m = {};
+  for (const t of list) if (t.type === type) m[catName(t)] = (m[catName(t)] || 0) + t.amount;
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+// Drops anything malformed, so a damaged save or backup cannot break the app.
+const sanitize = (list) => (Array.isArray(list) ? list : [])
+  .filter((t) => t && t.id && Object.hasOwn(CATS, t.type) && Number.isInteger(t.amount) && t.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && !isNaN(Date.parse(t.date)))
+  .map((t) => ({ id: String(t.id), type: t.type, amount: t.amount, category: String(t.category), wallet: String(t.wallet), note: String(t.note || '').slice(0, 120), date: t.date, created: Number(t.created) || 0, ...(Number.isInteger(t.repeat) && t.repeat >= 1 && t.repeat <= 31 && { repeat: t.repeat }), ...(Number.isInteger(t.qty) && t.qty > 1 && { qty: t.qty }), ...(/^\d\d:\d\d$/.test(t.time) && { time: t.time }) }));
+// A repeating entry carries its day of the month, and only the newest copy carries it.
+// Copy ids come from the date, so a restored backup cannot double them.
+function catchUp(txs, now) {
+  const out = [];
+  let added = false;
+  for (let t of txs) {
+    while (t.repeat) {
+      const m = shift(t.date.slice(0, 7), 1), last = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate();
+      const date = `${m}-${String(Math.min(t.repeat, last)).padStart(2, '0')}`;
+      if (date > now) break;
+      const { repeat, ...done } = t;
+      out.push(done);
+      t = { ...t, id: `${t.id.split('@')[0]}@${date}`, date, created: t.created + 1 };
+      added = true;
+    }
+    out.push(t);
+  }
+  return added ? [...new Map(out.map((t) => [t.id, t])).values()] : txs;
+}
+const items = (x) => (Array.isArray(x) ? x : []).filter((i) => i && i.id && i.name);
+function clean(d) {
+  const wallets = items(d?.wallets).filter((w) => Number.isInteger(w.start)).map((w) => ({ id: String(w.id), name: String(w.name).slice(0, 40), start: w.start, ...(w.hidden === true && { hidden: true }) }));
+  if (!wallets.length) wallets.push({ id: 'main', name: 'Main', start: 0 });
+  const debts = items(d?.debts).filter((x) => Number.isInteger(x.amount) && x.amount > 0 && ['in', 'out'].includes(x.dir)).map((x) => ({ id: String(x.id), name: String(x.name).slice(0, 60), amount: x.amount, dir: x.dir }));
+  const txs = sanitize(d?.txs).map((t) => (wallets.some((w) => w.id === t.wallet) ? t : { ...t, wallet: wallets[0].id }));
+  return { txs, wallets, debts };
+}
+// Restore only adds: an entry already on the phone wins over the backup's copy.
+const merge = (now, old) => [...new Map([...old, ...now].map((t) => [t.id, t])).values()];
+// A phone with nothing on it takes the backup whole, wallet names included.
+const restoreInto = (now, old) => (now.txs.length || now.debts.length || now.wallets.length > 1
+  ? { txs: merge(now.txs, old.txs), wallets: merge(now.wallets, old.wallets), debts: merge(now.debts, old.debts) } : old);
+function toCSV(list, wallets) {
+  // A leading = + - @ would run as a formula when the file is opened in a spreadsheet.
+  const q = (v) => `"${v.replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""')}"`;
+  return ['Date,Type,Category,Wallet,Note,Amount', ...newestFirst(list).reverse().map((t) =>
+    [t.date, t.type, catName(t), q(wallets.find((w) => w.id === t.wallet).name), q(t.note), ((t.type === 'income' ? 1 : -1) * t.amount / 100).toFixed(2)].join(','))].join('\r\n');
+}
+</script>
+<script>
+{
+const KEY = 'income-tracker.v1';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const num = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+const money = (c) => `${num.format(c / 100)} CA$`;
+const signed = (c) => (c < 0 ? '- ' : '+ ') + money(Math.abs(c));
+const day = (d, o) => new Date(d + 'T12:00').toLocaleDateString('en-GB', o).replace('Sept', 'Sep');
+function load() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(KEY);
+    const d = JSON.parse(raw || '{}'), ok = clean(d);
+    if (['txs', 'wallets', 'debts'].some((k) => d[k] && d[k].length !== ok[k].length)) localStorage.setItem(KEY + '.damaged', raw);
+    return ok;
+  } catch {
+    try { if (raw) localStorage.setItem(KEY + '.damaged', raw); } catch {}
+    return clean({});
+  }
+}
+const FULL = 'Not saved: this phone refused to store it.';
+let db = load(), scale = 10, tab = 'tx', editing = null, timer;
+
+// Nothing changes on screen unless it was really stored.
+function commit(change) {
+  const next = { ...db, ...change };
+  try { localStorage.setItem(KEY, JSON.stringify(next)); }
+  catch { toast(FULL); return false; }
+  db = next; render(); return true;
+}
+const put = (list, x) => (list.some((i) => i.id === x.id) ? list.map((i) => (i.id === x.id ? x : i)) : [...list, x]);
+const without = (list, x) => list.filter((i) => i.id !== x.id);
+function toast(text, undo) {
+  clearTimeout(timer);
+  const [span, btn] = $('toast').children;
+  span.textContent = text; btn.hidden = !undo; $('toast').hidden = false;
+  btn.onclick = () => { $('toast').hidden = true; undo(); };
+  timer = setTimeout(() => { $('toast').hidden = true; }, 7000);
+}
+
+// Icons: Font Awesome Free 6.7.2, CC BY 4.0, https://fontawesome.com/license/free
+const FA = {"address-book":[512,512,"M96 0C60.7 0 32 28.7 32 64l0 384c0 35.3 28.7 64 64 64l288 0c35.3 0 64-28.7 64-64l0-384c0-35.3-28.7-64-64-64L96 0zM208 288l64 0c44.2 0 80 35.8 80 80c0 8.8-7.2 16-16 16l-192 0c-8.8 0-16-7.2-16-16c0-44.2 35.8-80 80-80zm-32-96a64 64 0 1 1 128 0 64 64 0 1 1 -128 0zM512 80c0-8.8-7.2-16-16-16s-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16s16-7.2 16-16l0-64zM496 192c-8.8 0-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16s16-7.2 16-16l0-64c0-8.8-7.2-16-16-16zm16 144c0-8.8-7.2-16-16-16s-16 7.2-16 16l0 64c0 8.8 7.2 16 16 16s16-7.2 16-16l0-64z"],"ban":[512,512,"M367.2 412.5L99.5 144.8C77.1 176.1 64 214.5 64 256c0 106 86 192 192 192c41.5 0 79.9-13.1 111.2-35.5zm45.3-45.3C434.9 335.9 448 297.5 448 256c0-106-86-192-192-192c-41.5 0-79.9 13.1-111.2 35.5L412.5 367.2zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256z"],"chart-line":[512,512,"M64 64c0-17.7-14.3-32-32-32S0 46.3 0 64L0 400c0 44.2 35.8 80 80 80l400 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L80 416c-8.8 0-16-7.2-16-16L64 64zm406.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L320 210.7l-57.4-57.4c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L240 221.3l57.4 57.4c12.5 12.5 32.8 12.5 45.3 0l128-128z"],"dollar-sign":[320,512,"M160 0c17.7 0 32 14.3 32 32l0 35.7c1.6 .2 3.1 .4 4.7 .7c.4 .1 .7 .1 1.1 .2l48 8.8c17.4 3.2 28.9 19.9 25.7 37.2s-19.9 28.9-37.2 25.7l-47.5-8.7c-31.3-4.6-58.9-1.5-78.3 6.2s-27.2 18.3-29 28.1c-2 10.7-.5 16.7 1.2 20.4c1.8 3.9 5.5 8.3 12.8 13.2c16.3 10.7 41.3 17.7 73.7 26.3l2.9 .8c28.6 7.6 63.6 16.8 89.6 33.8c14.2 9.3 27.6 21.9 35.9 39.5c8.5 17.9 10.3 37.9 6.4 59.2c-6.9 38-33.1 63.4-65.6 76.7c-13.7 5.6-28.6 9.2-44.4 11l0 33.4c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-34.9c-.4-.1-.9-.1-1.3-.2l-.2 0s0 0 0 0c-24.4-3.8-64.5-14.3-91.5-26.3c-16.1-7.2-23.4-26.1-16.2-42.2s26.1-23.4 42.2-16.2c20.9 9.3 55.3 18.5 75.2 21.6c31.9 4.7 58.2 2 76-5.3c16.9-6.9 24.6-16.9 26.8-28.9c1.9-10.6 .4-16.7-1.3-20.4c-1.9-4-5.6-8.4-13-13.3c-16.4-10.7-41.5-17.7-74-26.3l-2.8-.7s0 0 0 0C119.4 279.3 84.4 270 58.4 253c-14.2-9.3-27.5-22-35.8-39.6c-8.4-17.9-10.1-37.9-6.1-59.2C23.7 116 52.3 91.2 84.8 78.3c13.3-5.3 27.9-8.9 43.2-11L128 32c0-17.7 14.3-32 32-32z"],"eye":[576,512,"M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"],"file-lines":[384,512,"M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM112 256l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z"],"filter":[512,512,"M3.9 54.9C10.5 40.9 24.5 32 40 32l432 0c15.5 0 29.5 8.9 36.1 22.9s4.6 30.5-5.2 42.5L320 320.9 320 448c0 12.1-6.8 23.2-17.7 28.6s-23.8 4.3-33.5-3l-64-48c-8.1-6-12.8-15.5-12.8-25.6l0-79.1L9 97.3C-.7 85.4-2.8 68.8 3.9 54.9z"],"gear":[512,512,"M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"],"hand-holding-dollar":[576,512,"M312 24l0 10.5c6.4 1.2 12.6 2.7 18.2 4.2c12.8 3.4 20.4 16.6 17 29.4s-16.6 20.4-29.4 17c-10.9-2.9-21.1-4.9-30.2-5c-7.3-.1-14.7 1.7-19.4 4.4c-2.1 1.3-3.1 2.4-3.5 3c-.3 .5-.7 1.2-.7 2.8c0 .3 0 .5 0 .6c.2 .2 .9 1.2 3.3 2.6c5.8 3.5 14.4 6.2 27.4 10.1l.9 .3s0 0 0 0c11.1 3.3 25.9 7.8 37.9 15.3c13.7 8.6 26.1 22.9 26.4 44.9c.3 22.5-11.4 38.9-26.7 48.5c-6.7 4.1-13.9 7-21.3 8.8l0 10.6c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-11.4c-9.5-2.3-18.2-5.3-25.6-7.8c-2.1-.7-4.1-1.4-6-2c-12.6-4.2-19.4-17.8-15.2-30.4s17.8-19.4 30.4-15.2c2.6 .9 5 1.7 7.3 2.5c13.6 4.6 23.4 7.9 33.9 8.3c8 .3 15.1-1.6 19.2-4.1c1.9-1.2 2.8-2.2 3.2-2.9c.4-.6 .9-1.8 .8-4.1l0-.2c0-1 0-2.1-4-4.6c-5.7-3.6-14.3-6.4-27.1-10.3l-1.9-.6c-10.8-3.2-25-7.5-36.4-14.4c-13.5-8.1-26.5-22-26.6-44.1c-.1-22.9 12.9-38.6 27.7-47.4c6.4-3.8 13.3-6.4 20.2-8.2L264 24c0-13.3 10.7-24 24-24s24 10.7 24 24zM568.2 336.3c13.1 17.8 9.3 42.8-8.5 55.9L433.1 485.5c-23.4 17.2-51.6 26.5-80.7 26.5L192 512 32 512c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l36.8 0 44.9-36c22.7-18.2 50.9-28 80-28l78.3 0 16 0 64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0-16 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l120.6 0 119.7-88.2c17.8-13.1 42.8-9.3 55.9 8.5zM193.6 384c0 0 0 0 0 0l-.9 0c.3 0 .6 0 .9 0z"],"layer-group":[576,512,"M264.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 149.8C37.4 145.8 32 137.3 32 128s5.4-17.9 13.9-21.8L264.5 5.2zM476.9 209.6l53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 277.8C37.4 273.8 32 265.3 32 256s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0l152-70.2zm-152 198.2l152-70.2 53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 405.8C37.4 401.8 32 393.3 32 384s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0z"],"medal":[512,512,"M4.1 38.2C1.4 34.2 0 29.4 0 24.6C0 11 11 0 24.6 0L133.9 0c11.2 0 21.7 5.9 27.4 15.5l68.5 114.1c-48.2 6.1-91.3 28.6-123.4 61.9L4.1 38.2zm503.7 0L405.6 191.5c-32.1-33.3-75.2-55.8-123.4-61.9L350.7 15.5C356.5 5.9 366.9 0 378.1 0L487.4 0C501 0 512 11 512 24.6c0 4.8-1.4 9.6-4.1 13.6zM80 336a176 176 0 1 1 352 0A176 176 0 1 1 80 336zm184.4-94.9c-3.4-7-13.3-7-16.8 0l-22.4 45.4c-1.4 2.8-4 4.7-7 5.1L168 298.9c-7.7 1.1-10.7 10.5-5.2 16l36.3 35.4c2.2 2.2 3.2 5.2 2.7 8.3l-8.6 49.9c-1.3 7.6 6.7 13.5 13.6 9.9l44.8-23.6c2.7-1.4 6-1.4 8.7 0l44.8 23.6c6.9 3.6 14.9-2.2 13.6-9.9l-8.6-49.9c-.5-3 .5-6.1 2.7-8.3l36.3-35.4c5.6-5.4 2.5-14.8-5.2-16l-50.1-7.3c-3-.4-5.7-2.4-7-5.1l-22.4-45.4z"],"money-bill-1":[576,512,"M64 64C28.7 64 0 92.7 0 128L0 384c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64L64 64zm64 320l-64 0 0-64c35.3 0 64 28.7 64 64zM64 192l0-64 64 0c0 35.3-28.7 64-64 64zM448 384c0-35.3 28.7-64 64-64l0 64-64 0zm64-192c-35.3 0-64-28.7-64-64l64 0 0 64zM176 256a112 112 0 1 1 224 0 112 112 0 1 1 -224 0zm76-48c0 9.7 6.9 17.7 16 19.6l0 48.4-4 0c-11 0-20 9-20 20s9 20 20 20l24 0 24 0c11 0 20-9 20-20s-9-20-20-20l-4 0 0-68c0-11-9-20-20-20l-16 0c-11 0-20 9-20 20z"],"money-bill":[576,512,"M64 64C28.7 64 0 92.7 0 128L0 384c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64L64 64zm64 320l-64 0 0-64c35.3 0 64 28.7 64 64zM64 192l0-64 64 0c0 35.3-28.7 64-64 64zM448 384c0-35.3 28.7-64 64-64l0 64-64 0zm64-192c-35.3 0-64-28.7-64-64l64 0 0 64zM288 160a96 96 0 1 1 0 192 96 96 0 1 1 0-192z"],"table-cells-large":[512,512,"M448 96l0 128-160 0 0-128 160 0zm0 192l0 128-160 0 0-128 160 0zM224 224L64 224 64 96l160 0 0 128zM64 288l160 0 0 128L64 416l0-128zM64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32z"],"tags":[512,512,"M345 39.1L472.8 168.4c52.4 53 52.4 138.2 0 191.2L360.8 472.9c-9.3 9.4-24.5 9.5-33.9 .2s-9.5-24.5-.2-33.9L438.6 325.9c33.9-34.3 33.9-89.4 0-123.7L310.9 72.9c-9.3-9.4-9.2-24.6 .2-33.9s24.6-9.2 33.9 .2zM0 229.5L0 80C0 53.5 21.5 32 48 32l149.5 0c17 0 33.3 6.7 45.3 18.7l168 168c25 25 25 65.5 0 90.5L277.3 442.7c-25 25-65.5 25-90.5 0l-168-168C6.7 262.7 0 246.5 0 229.5zM144 144a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"],"utensils":[448,512,"M416 0C400 0 288 32 288 176l0 112c0 35.3 28.7 64 64 64l32 0 0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-128 0-112 0-208c0-17.7-14.3-32-32-32zM64 16C64 7.8 57.9 1 49.7 .1S34.2 4.6 32.4 12.5L2.1 148.8C.7 155.1 0 161.5 0 167.9c0 45.9 35.1 83.6 80 87.7L80 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-224.4c44.9-4.1 80-41.8 80-87.7c0-6.4-.7-12.8-2.1-19.1L191.6 12.5c-1.8-8-9.3-13.3-17.4-12.4S160 7.8 160 16l0 134.2c0 5.4-4.4 9.8-9.8 9.8c-5.1 0-9.3-3.9-9.8-9L127.9 14.6C127.2 6.3 120.3 0 112 0s-15.2 6.3-15.9 14.6L83.7 151c-.5 5.1-4.7 9-9.8 9c-5.4 0-9.8-4.4-9.8-9.8L64 16zm48.3 152l-.3 0-.3 0 .3-.7 .3 .7z"],"wallet":[512,512,"M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-224c0-35.3-28.7-64-64-64L80 128c-8.8 0-16-7.2-16-16s7.2-16 16-16l368 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L64 32zM416 272a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"],"weight-hanging":[512,512,"M224 96a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm122.5 32c3.5-10 5.5-20.8 5.5-32c0-53-43-96-96-96s-96 43-96 96c0 11.2 1.9 22 5.5 32L120 128c-22 0-41.2 15-46.6 36.4l-72 288c-3.6 14.3-.4 29.5 8.7 41.2S33.2 512 48 512l416 0c14.8 0 28.7-6.8 37.8-18.5s12.3-26.8 8.7-41.2l-72-288C433.2 143 414 128 392 128l-45.5 0z"]};
+const fa = (n) => `<svg class="fa" viewBox="0 0 ${FA[n][0]} ${FA[n][1]}" aria-hidden="true"><path d="${FA[n][2]}"/></svg>`;
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+// Each category: colour, then a 24x24 line icon.
+const LOOK = {
+  salary: ['#00b403', 'hand-holding-dollar'], reselling: ['#00b403', 'hand-holding-dollar'], freelance: ['#30b0c7', 'hand-holding-dollar'], sales: ['#00b403', 'hand-holding-dollar'],
+  gift: ['#ff375f', 'medal'], 'other-inc': ['#3a86ff', 'ban'], business: ['#3a86ff', 'chart-line'], food: ['#3a86ff', 'utensils'], bills: ['#ff9f0a', 'file-lines'],
+  shopping: ['#bf5af2', 'tags'], transport: ['#5e5ce6', 'wallet'], school: ['#8438ec', 'address-book'], fun: ['#ff1f92', 'medal'], health: ['#34c759', 'medal'], 'other-exp': ['#3a86ff', 'ban'],
+};
+const lookOf = (type, cat) => LOOK[CATS[type][cat] ? cat : type === 'income' ? 'other-inc' : 'other-exp'];
+const card = (id, [color, icon], name, lines, right, out) => `<${id ? 'button' : 'div'} class="tx"${id ? ` data-id="${esc(id)}"` : ''}><u style="--c:${color}">${fa(icon)}</u><span><b>${esc(name)}</b>${lines.filter(Boolean).map((l) => `<small>${esc(l)}</small>`).join('')}</span><b class="${out ? 'out' : ''}">${right}</b></${id ? 'button' : 'div'}>`;
+const section = (left, right, body, cls = '') => `<div class="head"><span>${left}</span><span>${right}</span></div><div class="group ${cls}">${body}</div>`;
+// One row per category name, spending and earning netted together.
+const catRows = (l) => {
+  const m = new Map();
+  for (const t of l) { const n = catName(t), x = m.get(n) || { v: 0, look: lookOf(t.type, t.category) }; x.v += t.type === 'income' ? t.amount : -t.amount; m.set(n, x); }
+  return [...m].sort((a, b) => Math.abs(b[1].v) - Math.abs(a[1].v));
+};
+const shown = new Set(), opened = new Set();
+let cscale = 7, at = today(), fw = '', fc = '';
+const options = (all, list, picked) => [['', all], ...list].map(([v, l]) => `<option value="${esc(v)}"${v === picked ? ' selected' : ''}>${esc(l)}</option>`).join('');
+const tickK = (v) => (v >= 1e5 ? `${num.format(v / 1e5)}k` : num.format(v / 100));
+
+let hover = () => {};
+const unhover = () => { $('cursor').hidden = $('tip').hidden = true; };
+function chart() {
+  unhover();
+  $('fw').innerHTML = options('All wallets', db.wallets.map((w) => [w.id, w.name]), fw);
+  const names = [...new Set(db.txs.map(catName))];
+  $('fc').innerHTML = options('All categories', names.map((n) => [n, n]), fc);
+  $('fwBtn').classList.toggle('on', !fw); $('fcBtn').classList.toggle('on', !!fc);
+  for (const b of $('cscale').children) b.setAttribute('aria-pressed', +b.dataset.n === cscale);
+  const txs = db.txs.filter((t) => (!fw || t.wallet === fw) && (!fc || catName(t) === fc));
+  const y = +at.slice(0, 4), ym = at.slice(0, 7);
+  const keys = cscale === 7 ? Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`)
+    : cscale === 4 ? Array.from({ length: 6 }, (_, i) => String(y - 5 + i))
+    : Array.from({ length: new Date(y, +at.slice(5, 7), 0).getDate() }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`);
+  $('ctitle').textContent = cscale === 7 ? y : cscale === 4 ? `${y - 5} - ${y}` : day(ym + '-01', { month: 'long', year: 'numeric' });
+  const data = keys.map((k) => { const l = inPeriod(txs, k); return [sum(l, 'expense'), sum(l, 'income')]; });
+  const top = Math.max(...data.flat(), 100), mag = 10 ** Math.floor(Math.log10(top / 5));
+  const step = [1, 2, 2.5, 3, 5, 10].map((m) => m * mag).find((v) => v * 5 >= top);
+  const W = $('plot').clientWidth || 320, L = 34, T = 24, B = 182, R = W - 2, max = step * 5.6;
+  const X = (i) => L + (R - L) * i / (keys.length - 1), Y = (v) => B - (B - T) * v / max;
+  const path = (j) => data.map((d, i) => (i ? `C${(X(i - 1) + X(i)) / 2} ${Y(data[i - 1][j])} ${(X(i - 1) + X(i)) / 2} ${Y(d[j])} ${X(i)} ${Y(d[j])}` : `M${X(0)} ${Y(d[j])}`)).join('');
+  const marks = cscale === 7 ? [0, 2, 4, 6, 8, 11] : cscale === 4 ? [0, 1, 2, 3, 4, 5] : [0, 6, 12, 18, 24, keys.length - 1];
+  const label = (k) => (cscale === 7 ? day(k + '-01', { month: 'short' }).slice(0, 3) : cscale === 4 ? k : +k.slice(8));
+  $('plot').innerHTML = `<rect x="${L}" y="${T}" width="${R - L}" height="${B - T}" style="fill:#000;stroke:#69696f;stroke-width:1"/>`
+    + [0, 1, 2, 3, 4, 5].map((n) => `<text x="${L - 8}" y="${Y(n * step) + 3}" text-anchor="end">${tickK(n * step)}</text>`).join('')
+    + marks.map((i) => `<text x="${X(i)}" y="12" text-anchor="${i === keys.length - 1 ? 'end' : 'middle'}">${label(keys[i])}</text>`).join('')
+    + ['#ff3126', '#00b403'].map((c, j) => `<path d="${path(j)}L${R} ${B}L${L} ${B}Z" style="fill:${c};opacity:.1;stroke:none"/><path d="${path(j)}" style="stroke:${c};stroke-width:2.5"/>`).join('');
+  $('plot').setAttribute('aria-label', `Spending ${money(data.reduce((n, d) => n + d[0], 0))}, earning ${money(data.reduce((n, d) => n + d[1], 0))}`);
+  // Touching or hovering the graph reads out the nearest point.
+  hover = (x) => {
+    const box = $('plot').getBoundingClientRect(), i = Math.max(0, Math.min(keys.length - 1, Math.round((x - box.left - L) / (R - L) * (keys.length - 1))));
+    const k = keys[i], title = cscale === 4 ? k : day(cscale === 7 ? k + '-01' : k, cscale === 7 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' });
+    $('cursor').hidden = $('tip').hidden = false;
+    $('cursor').style.left = `${X(i)}px`;
+    $('tip').innerHTML = `${title}<br><i></i>${money(data[i][0])}<i class="in"></i>${money(data[i][1])}`;
+    $('tip').style.left = `${Math.max(0, Math.min(box.width - $('tip').offsetWidth, X(i) - $('tip').offsetWidth / 2))}px`;
+  };
+  $('sums').innerHTML = [['expense', 'Spending', '#ff3126', 0], ['income', 'Earning', '#00b403', 1]].map(([type, name, c, n]) => {
+    const values = data.map((d) => d[n]), total = values.reduce((x, v) => x + v, 0);
+    const stats = [['Average', Math.round(total / values.length)], ['Summary', total], ['Maximum', Math.max(...values)]];
+    return `<details data-k="${type}"${opened.has(type) ? ' open' : ''}><summary style="--c:${c}"><i></i><span>${name}</span>${svg('M5 9l7 7 7-7')}</summary><div class="stats">${stats.map(([label, v]) => `<div><b>${money(v)}</b><span>${label}</span></div>`).join('')}</div></details>`;
+  }).join('');
+}
+
+const EYE = 'eye';
+const NOTE = 'money-bill';
+const CARD = 'dollar-sign';
+const TABS = [['tx', 'Transactions', 'money-bill-1'], ['debts', 'Debts', 'weight-hanging'], ['charts', 'Charts', 'chart-line'], ['settings', 'Settings', 'gear']];
+
+function render() {
+  const due = catchUp(db.txs, today());
+  if (due !== db.txs && commit({ txs: due })) return;
+  const { txs, wallets, debts } = db;
+  for (const [id] of TABS) $('p-' + id).hidden = id !== tab;
+  $('tabs').innerHTML = TABS.map(([id, label, icon]) => `<button data-t="${id}"${id === tab ? ' aria-current="page"' : ''}>${fa(icon)}${label}</button>`).join('');
+  for (const b of $('scale').children) b.setAttribute('aria-pressed', +b.dataset.n === scale);
+  $('wTotal').textContent = signed(wallets.filter((w) => !w.hidden).reduce((n, w) => n + balance(w, txs), 0));
+  $('wallets').innerHTML = wallets.map((w) => `<div class="wallet${w.hidden ? ' off' : ''}"><button data-id="${esc(w.id)}"><u style="--c:#00b403">${fa(/cash/i.test(w.name) ? NOTE : CARD)}</u><span><b>${esc(w.name)}</b><small>${money(balance(w, txs))}</small></span></button><button class="eye" data-eye="${esc(w.id)}" aria-pressed="${!w.hidden}" aria-label="Count ${esc(w.name)} in total">${fa(EYE)}</button></div>`).join('');
+
+  const groups = new Map();
+  for (const t of newestFirst(txs)) { const k = t.date.slice(0, scale); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+  $('list').innerHTML = [...groups].map(([k, l]) => {
+    if (scale === 10) return section(day(k, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), signed(net(l)), l.map((t) => card(t.id, lookOf(t.type, t.category), catName(t), [t.note, t.time, t.repeat && 'Repeats monthly'], (t.type === 'income' ? '+ ' : '- ') + money(t.amount), t.type === 'expense')).join(''));
+    const all = catRows(l), rows = shown.has(k) ? all : all.slice(0, 4);
+    return section(scale === 7 ? day(k + '-01', { month: 'short', year: 'numeric' }) : k, signed(net(l)), rows.map(([n, x]) => card('', x.look, n, [], signed(x.v), x.v < 0)).join('') + (all.length > 4 ? `<button class="more" data-more="${k}">${shown.has(k) ? 'Show less' : 'Show all'}</button>` : ''), 'cat');
+  }).join('') || '<p class="empty">No transactions yet. Tap + to add one.</p>';
+
+  $('debts').innerHTML = [['in', 'Owed to me', '+ '], ['out', 'I owe', '- ']].map(([dir, label, sign]) => {
+    const l = debts.filter((d) => d.dir === dir);
+    return l.length ? section(label, sign + money(l.reduce((n, d) => n + d.amount, 0)), l.map((d) => card(d.id, [dir === 'in' ? '#00b403' : '#ff3126', CARD], d.name, [], money(d.amount), dir === 'out')).join('')) : '';
+  }).join('') || '<p class="empty">No debts.</p>';
+
+  if (tab === 'charts') chart();
+}
+
+function ready() {
+  const off = !parseAmount($('amount').value) || !$('cats').value;
+  $('save').setAttribute('aria-disabled', off);
+}
+function showCats(type, picked) {
+  $('cats').innerHTML = options('Select', Object.entries(CATS[type]), CATS[type][picked] ? picked : '');
+  ready();
+}
+function open(t) {
+  editing = t;
+  const type = t?.type || 'expense', qty = t?.qty || 1;
+  $('dlgT').textContent = t ? 'Edit record' : 'Create record';
+  $('form').elements.type.value = type;
+  $('wpick').innerHTML = db.wallets.map((w) => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('');
+  $('wpick').value = t?.wallet || newestFirst(db.txs)[0]?.wallet || db.wallets[0].id;
+  $('amount').value = t ? String(t.amount / qty / 100).replace('.', ',') : '';
+  $('qty').value = qty;
+  $('note').value = t?.note || '';
+  $('date').value = t?.date || today();
+  $('time').value = t ? t.time || '' : new Date().toTimeString().slice(0, 5);
+  $('err').textContent = '';
+  $('del').hidden = !t;
+  $('repeat').checked = !!t?.repeat;
+  showCats(type, t?.category);
+  $('dlg').showModal();
+  $('dlg').scrollTop = 0;
+  if (!t) $('amount').focus();
+}
+function openW(w) {
+  editing = w;
+  $('wT').textContent = w ? 'Edit wallet' : 'New wallet';
+  $('wName').value = w?.name || ''; $('wStart').value = w ? (w.start / 100).toFixed(2) : ''; $('wErr').textContent = '';
+  $('wDel').hidden = !w; $('wDlg').showModal();
+}
+function openD(d) {
+  editing = d;
+  $('dT').textContent = d ? 'Edit' : 'New';
+  $('dForm').elements.dir.value = d?.dir || 'in';
+  $('dName').value = d?.name || ''; $('dAmt').value = d ? (d.amount / 100).toFixed(2) : ''; $('dErr').textContent = '';
+  $('dDel').hidden = !d; $('dDlg').showModal();
+}
+const pick = (box, list, fn) => { $(box).onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) fn(db[list].find((x) => x.id === b.dataset.id)); }; };
+pick('list', 'txs', open); pick('debts', 'debts', openD);
+$('wallets').onclick = (e) => {
+  const b = e.target.closest('[data-id],[data-eye]');
+  if (!b) return;
+  const w = db.wallets.find((x) => x.id === (b.dataset.id || b.dataset.eye));
+  if (b.dataset.id) openW(w); else commit({ wallets: put(db.wallets, { ...w, hidden: !w.hidden }) });
+};
+$('tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; render(); scrollTo(0, 0); } };
+$('addW').onclick = () => openW(null);
+$('addD').onclick = () => openD(null);
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
+$('scale').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { scale = +b.dataset.n; render(); } };
+$('wForm').onsubmit = (e) => {
+  e.preventDefault();
+  const name = $('wName').value.trim(), start = parseStart($('wStart').value);
+  if (!name) { $('wErr').textContent = 'Give the wallet a name.'; return; }
+  if (start === null) { $('wErr').textContent = 'Enter a balance like 250, 12.50 or -80.'; return; }
+  if (commit({ wallets: put(db.wallets, { id: editing?.id || crypto.randomUUID(), name, start, ...(editing?.hidden && { hidden: true }) }) })) $('wDlg').close();
+  else $('wErr').textContent = FULL;
+};
+$('wDel').onclick = () => {
+  const w = editing;
+  if (db.wallets.length < 2) { $('wErr').textContent = 'You need at least one wallet.'; return; }
+  if (db.txs.some((t) => t.wallet === w.id)) { $('wErr').textContent = 'This wallet still has entries. Move or delete them first.'; return; }
+  if (commit({ wallets: without(db.wallets, w) })) toast('Wallet deleted', () => commit({ wallets: put(db.wallets, w) }));
+  $('wDlg').close();
+};
+$('dForm').onsubmit = (e) => {
+  e.preventDefault();
+  const name = $('dName').value.trim(), amount = parseAmount($('dAmt').value);
+  if (!name || !amount) { $('dErr').textContent = name ? 'Enter an amount above 0.' : 'Enter a name.'; return; }
+  if (commit({ debts: put(db.debts, { id: editing?.id || crypto.randomUUID(), name, amount, dir: e.target.elements.dir.value }) })) $('dDlg').close();
+  else $('dErr').textContent = FULL;
+};
+$('dDel').onclick = () => {
+  const d = editing;
+  if (commit({ debts: without(db.debts, d) })) toast('Settled', () => commit({ debts: put(db.debts, d) }));
+  $('dDlg').close();
+};
+$('types').onchange = (e) => showCats(e.target.value);
+$('form').oninput = ready;
+$('list').addEventListener('click', (e) => { const b = e.target.closest('[data-more]'); if (b) { const k = b.dataset.more; if (!shown.delete(k)) shown.add(k); render(); } });
+$('cscale').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { cscale = +b.dataset.n; chart(); } };
+const move = (n) => {
+  const y = +at.slice(0, 4);
+  at = cscale === 10 ? `${shift(at.slice(0, 7), n)}-01` : `${y + n * (cscale === 4 ? 6 : 1)}${at.slice(4, 8)}01`;
+  chart();
+};
+$('cprev').onclick = () => move(-1);
+$('plotbox').onpointerdown = $('plotbox').onpointermove = (e) => hover(e.clientX);
+$('plotbox').onpointerleave = $('plotbox').onpointercancel = unhover;
+$('cnext').onclick = () => move(1);
+$('fw').onchange = (e) => { fw = e.target.value; chart(); };
+$('fc').onchange = (e) => { fc = e.target.value; chart(); };
+$('sums').addEventListener('toggle', (e) => { if (e.target.open) opened.add(e.target.dataset.k); else opened.delete(e.target.dataset.k); }, true);
+$('plus').onclick = () => open(null);
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  const f = e.target.elements, price = parseAmount($('amount').value), qty = Number($('qty').value.trim() || 1), date = $('date').value;
+  const amount = price * qty;
+  if (!price) { $('err').textContent = 'Enter a price above 0, like 250 or 12,50.'; $('amount').focus(); return; }
+  if (!Number.isInteger(qty) || qty < 1 || qty > 9999) { $('err').textContent = 'Quantity is a whole number from 1 to 9999.'; $('qty').focus(); return; }
+  if (!f.category.value) { $('err').textContent = 'Pick a category.'; $('cats').focus(); return; }
+  if (!date) { $('err').textContent = 'Pick a date.'; $('date').focus(); return; }
+  const t = { id: editing?.id || crypto.randomUUID(), type: f.type.value, amount, category: f.category.value, wallet: f.wallet.value, note: $('note').value.trim(), date, ...(qty > 1 && { qty }), ...($('repeat').checked && { repeat: editing?.repeat && editing.date === date ? editing.repeat : +date.slice(8) }), ...($('time').value && { time: $('time').value }), created: editing?.created || Date.now() };
+  if (commit({ txs: put(db.txs, t) })) $('dlg').close();
+  else $('err').textContent = FULL;
+};
+$('del').onclick = () => {
+  const gone = editing;
+  if (commit({ txs: without(db.txs, gone) })) toast('Entry deleted', () => commit({ txs: put(db.txs, gone) }));
+  $('dlg').close();
+};
+
+// The share sheet is how an iPhone Home Screen app saves to Files; elsewhere, download.
+async function send(name, type, text) {
+  const file = new File([text], name, { type });
+  if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer:coarse)').matches) {
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') toast('Could not open the share sheet.'); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('backup').onclick = () => send(`income-backup-${today()}.json`, 'application/json', JSON.stringify(db));
+$('csv').onclick = () => send(`income-${today()}.csv`, 'text/csv', '\ufeff' + toCSV(db.txs, db.wallets));
+$('restore').onclick = () => $('file').click();
+$('file').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  let old = null;
+  try { const d = JSON.parse(await file.text()); if (Array.isArray(d.txs)) old = clean(d); } catch {}
+  e.target.value = '';
+  if (!old) return toast('That is not a backup from this app.');
+  const before = db;
+  if (commit(restoreInto(db, old))) toast(`${db.txs.length - before.txs.length} entries restored`, () => commit(before));
+};
+
+addEventListener('storage', (e) => { if (e.key === KEY) { db = load(); render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+$('hint').hidden = navigator.standalone !== false;
+navigator.storage?.persist?.();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+render();
+}
+</script>
+</body>
+</html>

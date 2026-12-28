@@ -1,0 +1,44 @@
+// Money logic check: node test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+const [core, ui] = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+new Function(ui); // syntax only
+const { parseAmount, sum, inPeriod, shift, byCat, sanitize, merge, toCSV, catchUp, parseStart, rescale, balance, clean, restoreInto } = new Function(core + ';return{parseAmount,sum,inPeriod,shift,byCat,sanitize,merge,toCSV,catchUp,parseStart,rescale,balance,clean,restoreInto}')();
+
+for (const [text, cents] of [['12.5', 1250], ['$1,250.99', 125099], ['1,250', 125000], ['7,5', 750], ['.5', 50], ['0.1', 10], ['19.99', 1999], ['0', null], ['-5', null], ['abc', null], ['', null], ['1.234', null]])
+  assert.equal(parseAmount(text), cents, text);
+
+const txs = [
+  { id: 'a', type: 'income', amount: 100000, category: 'salary', wallet: 'w', note: '', date: '2026-11-01', created: 1 },
+  { id: 'b', type: 'expense', amount: 2550, category: 'food', wallet: 'w', note: '=1+1 "x"', date: '2026-11-03', created: 2 },
+  { id: 'c', type: 'income', amount: 1000, category: 'gift', wallet: 'w', note: '', date: '2026-12-03', created: 3 },
+];
+assert.equal(sum(txs, 'income'), 101000);
+assert.equal(sum(inPeriod(txs, '2026-11'), 'expense'), 2550);
+assert.deepEqual(byCat(txs, 'income'), [['Job', 100000], ['Gift', 1000]]);
+assert.deepEqual([shift('2026-12', 1), shift('2026-01', -1), shift('2026-03', -5)], ['2027-01', '2025-12', '2025-10']);
+assert.deepEqual(sanitize(txs), txs);
+assert.equal(sanitize([null, { id: 1, type: 'income', amount: 1.5, date: '2026-01-01' }, { id: 1, type: 'toString', amount: 1, date: '2026-01-01' }, { id: 1, type: 'income', amount: 1, date: '2026-13-45' }]).length, 0);
+assert.deepEqual(sanitize('junk'), []);
+const merged = merge([{ ...txs[0], amount: 5 }], txs);
+assert.equal(merged.length, 3);
+assert.equal(merged.find((t) => t.id === 'a').amount, 5);
+assert.equal(toCSV(txs, [{ id: 'w', name: 'Cash' }]).split('\r\n')[2], `2026-11-03,expense,Food,"Cash","'=1+1 ""x""",-25.50`);
+assert.deepEqual([shift('2026-12-31', 1), shift('2024-03-01', -1), shift('2026', -1)], ['2027-01-01', '2024-02-29', '2025']);
+assert.deepEqual([rescale('2026-12', 10, '2026-12-27'), rescale('2026', 7, '2027-01-05'), rescale('2026-11-03', 4, '2026-12-27')], ['2026-12-27', '2026-01', '2026']);
+assert.deepEqual(['', '0.00', '-80', '12.5', 'x'].map(parseStart), [0, 0, -8000, 1250, null]);
+assert.equal(balance({ id: 'w', start: -500 }, txs), 97950);
+const empty = clean({}), full = clean({ txs, wallets: [{ id: 'main', name: 'Cash', start: 0 }], debts: [{ id: 'd', name: 'Sam', amount: 5, dir: 'in' }, { id: 'x', name: 'Bad', amount: -1, dir: 'in' }] });
+assert.equal(empty.wallets[0].name, 'Main');
+assert.equal(full.debts.length, 1);
+assert.ok(full.txs.every((t) => t.wallet === 'main'));
+assert.equal(restoreInto(empty, full).wallets[0].name, 'Cash');
+assert.equal(restoreInto(full, full).txs.length, 3);
+const rent = [{ id: 'r', type: 'expense', amount: 100, category: 'bills', wallet: 'w', note: '', date: '2026-01-31', created: 1, repeat: 31 }];
+const run = catchUp(rent, '2026-03-31');
+assert.deepEqual(run.map((t) => [t.date, t.repeat]), [['2026-01-31', undefined], ['2026-02-28', undefined], ['2026-03-31', 31]]);
+assert.equal(catchUp(run, '2026-04-29'), run);
+assert.equal(merge(run, catchUp(rent, '2026-02-28')).length, 3);
+assert.deepEqual(sanitize(run), run);
+console.log('ok');
