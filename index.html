@@ -440,14 +440,15 @@ h1{margin-top:10px}
 #months .add svg{width:16px;height:16px;fill:currentColor;stroke:none}
 #dlg .line[hidden]{display:none}
 .f select{display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:14px;background:var(--inner);padding:0 14px;font-size:17px;color:#fff;-webkit-appearance:none;appearance:none}
-/* The weekly tip drops in like an iPhone notification and leaves the app usable. */
-#nudge{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:12px;right:12px;max-width:536px;margin:auto;z-index:5}
-#nudge button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px 12px 12px;text-align:left;border-radius:24px;background:#2c2c2e;border:1px solid #48484a;box-shadow:0 8px 30px #000a;animation:drop .45s var(--ease)}
-#nudge u{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;text-decoration:none;background:var(--c)}
-#nudge u svg{width:22px;height:22px;fill:currentColor;stroke:none}
-#nudge b{display:block;font-size:15px;font-weight:600}
-#nudge small{display:block;font-size:13px;line-height:1.35;color:#c7c7cc}
-@keyframes drop{from{transform:translateY(-160%)}}
+/* The weekly tip has the whole screen to itself. */
+#nDlg{margin:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;background:#000}
+#nDlg form{display:flex;flex-direction:column;box-sizing:border-box;min-height:100%;max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 24px) 24px max(20px,env(safe-area-inset-bottom))}
+#nudge{margin:auto;text-align:center;outline:0}
+#nudge u{display:grid;place-items:center;width:96px;height:96px;margin:0 auto 24px;border-radius:24px;text-decoration:none;background:var(--c)}
+#nudge u svg{width:54px;height:54px;fill:currentColor;stroke:none}
+#nudge h2{font-size:32px;margin-bottom:12px}
+#nudge p{font-size:19px;line-height:1.45;color:#c7c7cc}
+#nOk{flex:none;width:100%;min-height:50px;border-radius:25px;background:var(--blue);font-weight:600}
 /* New entry, measured off the old app. */
 #dlg{border-radius:0}
 #form{padding-top:env(safe-area-inset-top)}
@@ -520,7 +521,7 @@ h1{margin-top:10px}
   <div class="group"><button class="set" id="backup"><u style="--c:#0a84ff"><svg class="fa" viewBox="0 0 640 512" aria-hidden="true"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128l-368 0zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39L296 392c0 13.3 10.7 24 24 24s24-10.7 24-24l0-134.1 39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg></u><span>Back up</span></button><button class="set" id="restore"><u style="--c:#6e7560"><svg class="fa" viewBox="0 0 512 512" aria-hidden="true"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9L0 168c0 13.3 10.7 24 24 24l110.1 0c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24l0 104c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65 0-94.1c0-13.3-10.7-24-24-24z"/></svg></u><span>Restore from backup</span></button><button class="set" id="history"><u style="--c:#2c2f3a"><svg class="fa" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg></u><span>Load my history</span></button></div>
   <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
   <p class="note">Your entries are stored on this phone (and on your own server if Muse is connected). Back up to Files now and then: deleting the app deletes them.</p>
-  <p class="note">Version 45</p>
+  <p class="note">Version 46</p>
   <p class="note" id="hint" hidden>Before adding entries, tap Share, then Add to Home Screen, and open it from there. Entries made in Safari do not move to the Home Screen app.</p>
 </section>
 </main>
@@ -580,7 +581,10 @@ h1{margin-top:10px}
   <input id="bValue" inputmode="decimal" autocomplete="off" autofocus aria-label="New balance" placeholder="New balance">
   <div class="act"><button type="submit">Update</button><button type="button" data-close>Cancel</button></div>
 </form></dialog>
-<div id="nudge" role="status"></div>
+<dialog id="nDlg" aria-labelledby="nT"><form method="dialog">
+  <div id="nudge" tabindex="-1" autofocus></div>
+  <button id="nOk">Got it</button>
+</form></dialog>
 <dialog id="wDlg" class="page" aria-labelledby="wT"><form id="wForm" novalidate tabindex="-1" autofocus>
   <div class="bar"><button type="button" class="glass round" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="submit" class="save" id="wSave">Save</button></div>
   <h1 id="wT"></h1>
@@ -1411,19 +1415,18 @@ function bringIn(text) {
 
 addEventListener('storage', (e) => { if (e.key === KEY) { db = load(); render(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
-// One tip at most every seven days, on opening the app. A tap puts it away, and it leaves by itself.
+// One tip at most every seven days, on opening the app, and never on top of another screen.
 function maybeTip() {
-  const WEEK = 6048e5, KEPT = KEY + '.nudge';
+  const WEEK = 6048e5, KEPT = KEY + '.tipfull';
   if (document.querySelector('dialog[open]') || Date.now() - Number(stored(KEPT)) < WEEK) return;
   const list = tips(db.txs, today().slice(0, 7), money);
   if (!list.length) return;
   try { localStorage.setItem(KEPT, Date.now()); } catch { return; }
   const text = list[Math.floor(Date.now() / WEEK) % list.length], name = text.slice(0, text.indexOf(': '));
   const [color, icon] = lookOf('expense', db.txs.find((t) => t.type === 'expense' && catName(t) === name)?.category);
-  $('nudge').innerHTML = `<button type="button"><u style="--c:${color}">${FA[icon] ? fa(icon) : esc(icon)}</u><span><b>${esc(name)}</b><small>${esc(text.slice(name.length + 2))}</small></span></button>`;
-  setTimeout(() => { $('nudge').innerHTML = ''; }, 10000);
+  $('nudge').innerHTML = `<u style="--c:${color}">${FA[icon] ? fa(icon) : esc(icon)}</u><h2 id="nT">${esc(name)}</h2><p>${esc(text.slice(name.length + 2))}</p>`;
+  $('nDlg').showModal();
 }
-$('nudge').onclick = () => { $('nudge').innerHTML = ''; };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeTip(); });
 maybeTip();
 $('hint').hidden = navigator.standalone !== false;
